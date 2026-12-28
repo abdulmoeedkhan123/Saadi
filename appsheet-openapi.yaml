@@ -1,0 +1,456 @@
+openapi: 3.0.3
+info:
+  title: Saadi Digital Registers API
+  version: 1.0.0
+servers:
+  - url: https://your-api.example.com/api/v1
+paths:
+  /suppliers/:
+    get:
+      operationId: listSuppliers
+      responses:
+        "200":
+          description: Supplier list
+    post:
+      operationId: createSupplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessContact"
+      responses:
+        "201":
+          description: Supplier created
+  /suppliers/{id}/:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      operationId: updateSupplier
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessContact"
+      responses:
+        "200":
+          description: Supplier updated
+    delete:
+      operationId: archiveSupplier
+      responses:
+        "200":
+          description: Supplier archived
+  /customers/:
+    get:
+      operationId: listCustomers
+      responses:
+        "200":
+          description: Customer list
+    post:
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessContact"
+      responses:
+        "201":
+          description: Customer created
+  /inventory/items/:
+    get:
+      operationId: listInventoryItems
+      responses:
+        "200":
+          description: Inventory item list
+    post:
+      operationId: createInventoryItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryItem"
+      responses:
+        "201":
+          description: Inventory item created
+  /inventory/stock-movements/:
+    get:
+      operationId: listStockMovements
+      parameters:
+        - name: item_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stock movement list
+    post:
+      operationId: createStockMovement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StockMovement"
+      responses:
+        "201":
+          description: Stock movement created
+  /purchases/:
+    get:
+      operationId: listPurchases
+      responses:
+        "200":
+          description: Purchase list
+    post:
+      operationId: createPurchase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Purchase"
+      responses:
+        "201":
+          description: Purchase created
+  /purchases/{id}/:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getPurchase
+      responses:
+        "200":
+          description: Purchase detail
+  /purchases/{id}/payments/:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      operationId: createPurchasePayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Payment"
+      responses:
+        "201":
+          description: Purchase payment recorded
+  /expenses/:
+    get:
+      operationId: listExpenses
+      responses:
+        "200":
+          description: Expense list
+    post:
+      operationId: createExpense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Expense"
+      responses:
+        "201":
+          description: Expense created
+  /expenses/{id}/payments/:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      operationId: createExpensePayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Payment"
+      responses:
+        "201":
+          description: Expense payment recorded
+  /cashbook/accounts/:
+    get:
+      operationId: listCashbookAccounts
+      responses:
+        "200":
+          description: Cash account list
+    post:
+      operationId: createCashbookAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CashbookAccount"
+      responses:
+        "201":
+          description: Cash account created
+  /cashbook/entries/:
+    get:
+      operationId: listCashbookEntries
+      responses:
+        "200":
+          description: Cashbook entry list
+    post:
+      operationId: createCashbookEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CashbookEntry"
+      responses:
+        "201":
+          description: Cashbook entry created
+  /agriculture/fields/:
+    get:
+      operationId: listFarmFields
+      responses:
+        "200":
+          description: Farm field list
+    post:
+      operationId: createFarmField
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FarmField"
+      responses:
+        "201":
+          description: Farm field created
+  /agriculture/crops/:
+    get:
+      operationId: listCrops
+      responses:
+        "200":
+          description: Crop list
+    post:
+      operationId: createCrop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Crop"
+      responses:
+        "201":
+          description: Crop created
+  /agriculture/seasons/:
+    get:
+      operationId: listCropSeasons
+      responses:
+        "200":
+          description: Crop season list
+    post:
+      operationId: createCropSeason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CropSeason"
+      responses:
+        "201":
+          description: Crop season created
+  /silage/batches/:
+    get:
+      operationId: listSilageBatches
+      responses:
+        "200":
+          description: Silage batch list
+    post:
+      operationId: createSilageBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SilageBatch"
+      responses:
+        "201":
+          description: Silage batch created
+  /livestock/animals/:
+    get:
+      operationId: listAnimals
+      responses:
+        "200":
+          description: Animal list
+    post:
+      operationId: createAnimal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Animal"
+      responses:
+        "201":
+          description: Animal created
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  schemas:
+    BusinessContact:
+      type: object
+      required: [name_en]
+      properties:
+        name_en: { type: string }
+        name_ur: { type: string }
+        phone: { type: string }
+        email: { type: string, format: email }
+        address_en: { type: string }
+        address_ur: { type: string }
+        notes: { type: string }
+    InventoryItem:
+      type: object
+      required: [sku, name_en, category, unit]
+      properties:
+        sku: { type: string }
+        name_en: { type: string }
+        name_ur: { type: string }
+        category:
+          type: string
+          enum: [fertilizer, pesticide, diesel, feed, seed, veterinary, other]
+        unit: { type: string }
+        reorder_level: { type: number }
+    StockMovement:
+      type: object
+      required: [item_id, movement_type, quantity]
+      properties:
+        item_id: { type: integer }
+        movement_type:
+          type: string
+          enum: [opening, issue, adjustment_in, adjustment_out]
+        quantity: { type: number }
+        transaction_date: { type: string, format: date }
+        notes: { type: string }
+    Purchase:
+      type: object
+      required: [supplier_id, lines]
+      properties:
+        supplier_id: { type: integer }
+        purchase_date: { type: string, format: date }
+        invoice_number: { type: string }
+        notes: { type: string }
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [item_id, quantity, unit_cost]
+            properties:
+              item_id: { type: integer }
+              quantity: { type: number }
+              unit_cost: { type: number }
+    Payment:
+      type: object
+      required: [account_id, amount]
+      properties:
+        account_id: { type: integer }
+        amount: { type: number }
+        transaction_date: { type: string, format: date }
+        payment_method:
+          type: string
+          enum: [cash]
+        reference: { type: string }
+        description: { type: string }
+    Expense:
+      type: object
+      required: [category, amount]
+      properties:
+        expense_date: { type: string, format: date }
+        category:
+          type: string
+          enum: [labor, fuel, maintenance, utilities, transport, admin, veterinary, other]
+        department:
+          type: string
+          enum: [general, agriculture, silage, livestock, meat, machinery]
+        amount: { type: number }
+        supplier_id: { type: integer }
+        reference: { type: string }
+        description: { type: string }
+    CashbookAccount:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        account_type:
+          type: string
+          enum: [cash]
+        opening_balance: { type: number }
+    CashbookEntry:
+      type: object
+      required: [account_id, entry_type, amount]
+      properties:
+        account_id: { type: integer }
+        entry_type:
+          type: string
+          enum: [opening, inflow]
+        amount: { type: number }
+        transaction_date: { type: string, format: date }
+        category: { type: string }
+        payment_method:
+          type: string
+          enum: [cash]
+        reference: { type: string }
+        description: { type: string }
+    FarmField:
+      type: object
+      required: [code, name, area]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        area: { type: number }
+        area_unit: { type: string }
+        location: { type: string }
+    Crop:
+      type: object
+      required: [name_en]
+      properties:
+        name_en: { type: string }
+        name_ur: { type: string }
+    CropSeason:
+      type: object
+      required: [field_id, crop_id, season_name, planted_area]
+      properties:
+        field_id: { type: integer }
+        crop_id: { type: integer }
+        season_name: { type: string }
+        planted_area: { type: number }
+        planting_date: { type: string, format: date }
+        expected_harvest_date: { type: string, format: date }
+        status:
+          type: string
+          enum: [planned, planted, harvested, closed]
+        notes: { type: string }
+    SilageBatch:
+      type: object
+      required: [batch_code, input_weight_kg, bale_count, bale_weight_kg]
+      properties:
+        batch_code: { type: string }
+        production_date: { type: string, format: date }
+        source_season_id: { type: integer }
+        input_weight_kg: { type: number }
+        bale_count: { type: integer }
+        bale_weight_kg: { type: number }
+        expense_id: { type: integer }
+        notes: { type: string }
+    Animal:
+      type: object
+      required: [tag_number, species, supplier_id, purchase_price]
+      properties:
+        tag_number: { type: string }
+        species: { type: string }
+        breed: { type: string }
+        sex:
+          type: string
+          enum: [female, male, unknown]
+        birth_date: { type: string, format: date }
+        supplier_id: { type: integer }
+        purchase_date: { type: string, format: date }
+        purchase_price: { type: number }
+        notes: { type: string }

@@ -61,6 +61,9 @@ this initial register.
 English and Urdu names are stored separately so AppSheet can present localized
 forms without changing API field identifiers.
 
+AppSheet integration instructions and an OpenAPI contract are available in
+[APPSHEET_SETUP.md](APPSHEET_SETUP.md) and [appsheet-openapi.yaml](appsheet-openapi.yaml).
+
 These APIs are the backend foundation, not yet the milestone's register
 retirement point: AppSheet forms, importing existing records, reconciliation
 reports, and a transaction correction/reversal workflow must be completed and
