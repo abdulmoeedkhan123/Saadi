@@ -1,0 +1,10 @@
+Doc ID,Report Title,Report Date,Source/Department,File Reference,Period Covered,Verification Status,Notes
+DOC-001,Capital Deposit Slip,2026-12-20,Finance,DEP-2026-1220.pdf,2026-12-20,Verified,Bank stamped deposit confirmation
+DOC-002,POS Daily Z-Report,2026-12-21,Sales,POS-2026-1221.csv,2026-12-21,Verified,Matched against cash drawer
+DOC-003,Wholesale Supplier Invoice,2026-12-21,Procurement,INV-8841.pdf,2026-12-21,Verified,Goods received in full
+DOC-004,Monthly Lease Receipt,2026-12-22,Operations,RENT-DEC-2026.pdf,2026-12,Verified,Landlord receipt issued
+DOC-005,Client Service Invoice #104,2026-12-23,Sales,INV-104.pdf,2026-12-23,Verified,Card payment settled
+DOC-006,Utility & Telecom Statements,2026-12-24,Operations,UTIL-DEC-2026.pdf,2026-12,Verified,Auto-debit confirmed
+DOC-007,Mobile Wallet Settlement Log,2026-12-25,Sales,MW-2026-1225.csv,2026-12-25,Verified,Instant settlement batch
+DOC-008,Weekly Payroll Voucher,2026-12-26,HR & Payroll,PAY-W52.pdf,2026-12-20 to 2026-12-26,Verified,Signed by staff
+DOC-009,Ad Platform Billing Receipt,2026-12-27,Marketing,ADS-DEC-2026.pdf,2026-12-21 to 2026-12-27,Pending,Awaiting monthly statement reconciliation
