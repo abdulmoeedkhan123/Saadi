@@ -93,7 +93,46 @@ Use English and Urdu names as separate fields:
 - `name_en`
 - `name_ur`
 
-## 5. AppSheet table setup
+## 5. Google Sheet-backed workbook tables
+
+The backend can use the configured Google Sheet for these workbook tabs:
+
+| Tab | Collection endpoint | Write behavior |
+| --- | --- | --- |
+| `Document_Archive` | `/sheet-tables/document-archive/` | GET and append with POST; existing rows are append-only |
+| `Category_Master` | `/sheet-tables/category-master/` | GET, append with POST, update fields with PATCH |
+| `Bilingual_Labels` | `/sheet-tables/bilingual-labels/` | GET, append with POST, update fields with PATCH |
+| `Import_Log` | `/sheet-tables/import-log/` | GET and append with POST; audit rows are append-only |
+
+Detail reads use `/{record_id}/`. The `Start_Here` and `Daily_Summary` tabs are
+not exposed because they contain instructions or formulas. Deletes are not
+supported. Cashbook entries, accounts, purchases, expenses, and the other
+operational APIs still use PostgreSQL; do not treat this first integration
+slice as a full migration of the application database to Sheets.
+
+To configure the backend:
+
+1. Enable the Google Sheets API in the Google Cloud project.
+2. Create a dedicated service account and grant it access to this Sheet.
+   The service account needs edit access because the backend appends and
+   updates rows.
+3. Configure `GOOGLE_SHEETS_SPREADSHEET_ID` with the ID from the Sheet URL.
+4. Configure `GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON` as a deployment secret
+   containing the service-account JSON. Never commit that JSON or put it in a
+   tracked `.env` file.
+5. Install backend dependencies with `pip install -r backend/requirements.txt`.
+
+The API checks that the tab headers match the configured schema and rejects
+duplicate IDs before appending. Google Sheets does not provide database
+transactions or uniqueness constraints, so pilot concurrent edits and ID
+assignment before production. Writes use raw cell values; API input is not
+interpreted as spreadsheet formulas.
+
+These endpoints still use the Django session authentication described above.
+The service account is only for backend-to-Sheets access; AppSheet still needs
+a supported inbound authentication method before it can call these endpoints.
+
+## 6. AppSheet table setup
 
 Recommended initial tables:
 
@@ -126,7 +165,7 @@ For each form:
 - Keep stock receipts as purchase lines; do not separately post a `receipt`
   stock movement.
 
-## 6. Validation
+## 7. Validation
 
 Before daily use, test this sequence:
 

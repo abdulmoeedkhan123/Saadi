@@ -116,6 +116,11 @@ USE_I18N = True
 
 USE_TZ = True
 CURRENCY_CODE = os.getenv("CURRENCY_CODE", "PKR").upper()
+GOOGLE_SHEETS_SPREADSHEET_ID = os.getenv("GOOGLE_SHEETS_SPREADSHEET_ID", "")
+GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON = os.getenv(
+    "GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON",
+    "",
+)
 
 
 # Static files (CSS, JavaScript, Images)

@@ -5,6 +5,7 @@ from core import agriculture_api
 from core import finance_api
 from core import livestock_api
 from core import silage_api
+from core import sheet_api
 
 urlpatterns = [
     path("suppliers/", api.suppliers, name="supplier-list"),
@@ -90,5 +91,15 @@ urlpatterns = [
         "livestock/animals/purchases/<int:pk>/payments/",
         livestock_api.animal_purchase_payments,
         name="animal-purchase-payments",
+    ),
+    path(
+        "sheet-tables/<slug:table_slug>/",
+        sheet_api.table_collection,
+        name="sheet-table-list",
+    ),
+    path(
+        "sheet-tables/<slug:table_slug>/<str:record_id>/",
+        sheet_api.table_detail,
+        name="sheet-table-detail",
     ),
 ]

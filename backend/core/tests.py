@@ -1,8 +1,10 @@
 import json
+from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
+from core.google_sheets import GoogleSheetsClient
 from core.models import CashbookEntry, Purchase, StockMovement
 
 
@@ -414,3 +416,199 @@ class RegisterApiTests(TestCase):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
+
+
+class GoogleSheetsApiTests(TestCase):
+    ARCHIVE_HEADERS = [
+        "Doc ID",
+        "Report Title",
+        "Report Date",
+        "Source/Department",
+        "File Reference",
+        "Period Covered",
+        "Verification Status",
+        "Notes",
+    ]
+
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(
+            username="sheet-user",
+            password="test-password",
+        )
+        self.client.force_login(self.user)
+
+    def post_json(self, path, data):
+        return self.client.post(
+            path,
+            data=json.dumps(data),
+            content_type="application/json",
+        )
+
+    @patch("core.sheet_api.get_sheets_client")
+    def test_archive_rows_are_read_from_google_sheet(self, get_client):
+        client = Mock()
+        client.get_values.return_value = [
+            self.ARCHIVE_HEADERS,
+            ["DOC-010", "Deposit receipt", "2026-12-28", "Finance"],
+        ]
+        get_client.return_value = client
+
+        response = self.client.get(
+            "/api/v1/sheet-tables/document-archive/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["results"][0]["doc_id"],
+            "DOC-010",
+        )
+        self.assertEqual(
+            response.json()["results"][0]["verification_status"],
+            "",
+        )
+        client.get_values.assert_called_once_with(
+            "'Document_Archive'!A:H"
+        )
+
+    @patch("core.sheet_api.get_sheets_client")
+    def test_archive_post_appends_raw_fields_and_rejects_duplicate_ids(
+        self,
+        get_client,
+    ):
+        client = Mock()
+        client.get_values.return_value = [self.ARCHIVE_HEADERS]
+        get_client.return_value = client
+
+        response = self.post_json(
+            "/api/v1/sheet-tables/document-archive/",
+            {
+                "doc_id": "DOC-010",
+                "report_title": "Deposit receipt",
+                "verification_status": "Pending",
+            },
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["report_date"], "")
+        client.append_values.assert_called_once_with(
+            "'Document_Archive'!A:H",
+            [
+                "DOC-010",
+                "Deposit receipt",
+                "",
+                "",
+                "",
+                "",
+                "Pending",
+                "",
+            ],
+        )
+
+        client.get_values.return_value.append(
+            ["DOC-010", "Deposit receipt"]
+        )
+        response = self.post_json(
+            "/api/v1/sheet-tables/document-archive/",
+            {"doc_id": "DOC-010", "report_title": "Duplicate"},
+        )
+        self.assertEqual(response.status_code, 409)
+        client.append_values.assert_called_once()
+
+    @patch("core.sheet_api.get_sheets_client")
+    def test_reference_tab_update_preserves_row_id(self, get_client):
+        headers = [
+            "Category ID",
+            "Document Date",
+            "FileName",
+            "DriveFileLink",
+            "Original Language",
+            "OCRText",
+            "TranscriptionStatus",
+            "VerifiedBy",
+            "Notes",
+        ]
+        client = Mock()
+        client.get_values.return_value = [
+            headers,
+            ["CAT-001", "", "Sales Revenue", "", "", "", "", "", "old"],
+        ]
+        get_client.return_value = client
+
+        response = self.client.patch(
+            "/api/v1/sheet-tables/category-master/CAT-001/",
+            data=json.dumps({"notes": "reviewed"}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["notes"], "reviewed")
+        client.update_values.assert_called_once_with(
+            "'Category_Master'!A2:I2",
+            ["CAT-001", "", "Sales Revenue", "", "", "", "", "", "reviewed"],
+        )
+
+    @patch("core.sheet_api.get_sheets_client")
+    def test_append_only_tabs_cannot_be_modified(self, get_client):
+        response = self.client.patch(
+            "/api/v1/sheet-tables/import-log/IMP-001/",
+            data=json.dumps({"remarks": "changed"}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(response["Allow"], "GET")
+        get_client.assert_not_called()
+
+    @patch("core.sheet_api.get_sheets_client")
+    def test_sheet_header_mismatch_is_reported(self, get_client):
+        client = Mock()
+        client.get_values.return_value = [["Wrong Header"]]
+        get_client.return_value = client
+
+        response = self.client.get(
+            "/api/v1/sheet-tables/document-archive/"
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("unexpected headers", response.json()["detail"])
+
+    def test_unlisted_formula_tabs_are_not_exposed(self):
+        response = self.client.get(
+            "/api/v1/sheet-tables/daily-summary/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_sheet_api_requires_authentication(self):
+        self.client.logout()
+
+        response = self.client.get(
+            "/api/v1/sheet-tables/document-archive/"
+        )
+
+        self.assertEqual(response.status_code, 401)
+
+
+class GoogleSheetsClientTests(TestCase):
+    def test_writes_use_raw_values_and_encoded_ranges(self):
+        response = Mock()
+        response.json.return_value = {"updates": {}}
+        session = Mock()
+        session.request.return_value = response
+        client = GoogleSheetsClient("sheet/id", session)
+
+        client.append_values("'Document_Archive'!A:H", ["DOC-010", "Title"])
+
+        session.request.assert_called_once_with(
+            "POST",
+            "https://sheets.googleapis.com/v4/spreadsheets/sheet%2Fid"
+            "/values/%27Document_Archive%27%21A%3AH",
+            params={
+                "valueInputOption": "RAW",
+                "insertDataOption": "INSERT_ROWS",
+                "includeValuesInResponse": "true",
+            },
+            json={"values": [["DOC-010", "Title"]]},
+            timeout=15,
+        )
