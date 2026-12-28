@@ -385,3 +385,32 @@ class RegisterApiTests(TestCase):
             ).json()["balance"],
             "125.00",
         )
+
+    def test_operation_collections_require_authentication(self):
+        self.client.logout()
+
+        for path in (
+            "/api/v1/agriculture/fields/",
+            "/api/v1/agriculture/crops/",
+            "/api/v1/silage/batches/",
+            "/api/v1/livestock/animals/",
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 401)
+
+    def test_operation_collections_are_available_to_authenticated_users(self):
+        for path in (
+            "/api/v1/agriculture/fields/",
+            "/api/v1/agriculture/crops/",
+            "/api/v1/agriculture/seasons/",
+            "/api/v1/agriculture/activities/",
+            "/api/v1/agriculture/harvests/",
+            "/api/v1/silage/batches/",
+            "/api/v1/silage/sales/",
+            "/api/v1/livestock/animals/",
+            "/api/v1/livestock/feed-events/",
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)

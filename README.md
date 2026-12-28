@@ -28,6 +28,9 @@ JSON write requests must set `Content-Type: application/json`.
 | Expenses | `GET, POST /api/v1/expenses/`; `GET /api/v1/expenses/{id}/`; `POST /api/v1/expenses/{id}/payments/` |
 | Cashbook accounts | `GET, POST /api/v1/cashbook/accounts/`; `GET, PATCH, DELETE /api/v1/cashbook/accounts/{id}/` |
 | Cashbook entries | `GET, POST /api/v1/cashbook/entries/` |
+| Agriculture | `GET, POST /api/v1/agriculture/fields/`, `/crops/`, `/seasons/`, `/activities/`, `/harvests/` |
+| Silage | `GET, POST /api/v1/silage/batches/`; `GET, POST /api/v1/silage/sales/`; `POST /api/v1/silage/sales/{id}/payments/` |
+| Livestock | `GET, POST /api/v1/livestock/animals/`; `GET, POST /api/v1/livestock/animals/{id}/weights/`; `GET, POST /api/v1/livestock/feed-events/`; `POST /api/v1/livestock/animals/purchases/{id}/payments/` |
 
 Supplier and customer records accept `name_en`, `name_ur`, `phone`, `email`,
 `address_en`, `address_ur`, and `notes`. Inventory items accept `sku`,

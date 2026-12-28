@@ -1,7 +1,10 @@
 from django.urls import path
 
 from core import api
+from core import agriculture_api
 from core import finance_api
+from core import livestock_api
+from core import silage_api
 
 urlpatterns = [
     path("suppliers/", api.suppliers, name="supplier-list"),
@@ -47,5 +50,45 @@ urlpatterns = [
         "cashbook/entries/",
         finance_api.cashbook_entries,
         name="cashbook-entry-list",
+    ),
+    path("agriculture/fields/", agriculture_api.fields, name="farm-field-list"),
+    path("agriculture/crops/", agriculture_api.crops, name="crop-list"),
+    path(
+        "agriculture/seasons/",
+        agriculture_api.crop_seasons,
+        name="crop-season-list",
+    ),
+    path(
+        "agriculture/activities/",
+        agriculture_api.field_activities,
+        name="field-activity-list",
+    ),
+    path(
+        "agriculture/harvests/",
+        agriculture_api.harvests,
+        name="harvest-record-list",
+    ),
+    path("silage/batches/", silage_api.batches, name="silage-batch-list"),
+    path("silage/sales/", silage_api.sales, name="silage-sale-list"),
+    path(
+        "silage/sales/<int:pk>/payments/",
+        silage_api.sale_payments,
+        name="silage-sale-payments",
+    ),
+    path("livestock/animals/", livestock_api.animals, name="animal-list"),
+    path(
+        "livestock/animals/<int:pk>/weights/",
+        livestock_api.animal_weights,
+        name="animal-weight-list",
+    ),
+    path(
+        "livestock/feed-events/",
+        livestock_api.feed_events,
+        name="feed-event-list",
+    ),
+    path(
+        "livestock/animals/purchases/<int:pk>/payments/",
+        livestock_api.animal_purchase_payments,
+        name="animal-purchase-payments",
     ),
 ]
