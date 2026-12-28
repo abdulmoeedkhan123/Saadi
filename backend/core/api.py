@@ -4,9 +4,8 @@ from functools import wraps
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Case, DecimalField, F, Q, Sum, When
+from django.db.models import Case, DecimalField, F, Sum, When
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
 
 from core.models import Customer, InventoryItem, StockMovement, Supplier
 
@@ -135,7 +134,10 @@ def contact_collection(request, model):
 
 
 def contact_detail(request, model, pk):
-    contact = get_object_or_404(model, pk=pk)
+    try:
+        contact = model.objects.get(pk=pk)
+    except model.DoesNotExist:
+        return JsonResponse({"detail": "Not found."}, status=404)
     if request.method == "GET":
         return JsonResponse(contact_data(contact))
     if request.method == "DELETE":
@@ -158,7 +160,7 @@ def suppliers(request):
     return contact_collection(request, Supplier)
 
 
-@api_endpoint("GET", "GET", "PATCH", "PUT", "DELETE")
+@api_endpoint("GET", "PATCH", "DELETE")
 def supplier_detail(request, pk):
     return contact_detail(request, Supplier, pk)
 
@@ -168,7 +170,7 @@ def customers(request):
     return contact_collection(request, Customer)
 
 
-@api_endpoint("GET", "PATCH", "PUT", "DELETE")
+@api_endpoint("GET", "PATCH", "DELETE")
 def customer_detail(request, pk):
     return contact_detail(request, Customer, pk)
 
@@ -213,6 +215,15 @@ def item_data(item):
     }
 
 
+def sku_conflict(sku, exclude_pk=None):
+    if not isinstance(sku, str):
+        return False
+    matching_items = InventoryItem.objects.filter(sku=sku)
+    if exclude_pk is not None:
+        matching_items = matching_items.exclude(pk=exclude_pk)
+    return matching_items.exists()
+
+
 def inventory_item_collection(request):
     if request.method == "GET":
         items = InventoryItem.objects.annotate(current_stock=item_stock_expression())
@@ -223,6 +234,11 @@ def inventory_item_collection(request):
     data, error = read_json(request)
     if error:
         return error
+    if sku_conflict(data.get("sku")):
+        return JsonResponse(
+            {"errors": {"sku": ["An item with this SKU already exists."]}},
+            status=409,
+        )
     item = InventoryItem()
     error = apply_fields(item, data, ITEM_FIELDS)
     if error:
@@ -239,10 +255,12 @@ def inventory_item_collection(request):
 
 
 def inventory_item_detail(request, pk):
-    item = get_object_or_404(
-        InventoryItem.objects.annotate(current_stock=item_stock_expression()),
-        pk=pk,
-    )
+    try:
+        item = InventoryItem.objects.annotate(
+            current_stock=item_stock_expression()
+        ).get(pk=pk)
+    except InventoryItem.DoesNotExist:
+        return JsonResponse({"detail": "Not found."}, status=404)
     if request.method == "GET":
         return JsonResponse(item_data(item))
     if request.method == "DELETE":
@@ -253,6 +271,11 @@ def inventory_item_detail(request, pk):
     data, error = read_json(request)
     if error:
         return error
+    if "sku" in data and sku_conflict(data["sku"], exclude_pk=item.pk):
+        return JsonResponse(
+            {"errors": {"sku": ["An item with this SKU already exists."]}},
+            status=409,
+        )
     error = apply_fields(item, data, ITEM_FIELDS)
     if error:
         return error
@@ -271,7 +294,7 @@ def inventory_items(request):
     return inventory_item_collection(request)
 
 
-@api_endpoint("GET", "PATCH", "PUT", "DELETE")
+@api_endpoint("GET", "PATCH", "DELETE")
 def inventory_item_detail_view(request, pk):
     return inventory_item_detail(request, pk)
 
@@ -280,6 +303,7 @@ def movement_data(movement):
     return {
         "id": movement.pk,
         "item_id": movement.item_id,
+        "purchase_line_id": movement.purchase_line_id,
         "movement_type": movement.movement_type,
         "quantity": str(movement.quantity),
         "notes": movement.notes,
@@ -314,6 +338,17 @@ def stock_movements(request):
             {"errors": {"unknown_fields": unknown_fields}},
             status=400,
         )
+    if data.get("movement_type") == StockMovement.MovementType.RECEIPT:
+        return JsonResponse(
+            {
+                "errors": {
+                    "movement_type": [
+                        "Record stock receipts through the purchase register."
+                    ]
+                }
+            },
+            status=400,
+        )
     try:
         item_id = int(data["item_id"])
     except (KeyError, TypeError, ValueError):
@@ -323,10 +358,10 @@ def stock_movements(request):
         )
 
     with transaction.atomic():
-        item = get_object_or_404(
-            InventoryItem.objects.select_for_update(),
-            pk=item_id,
-        )
+        try:
+            item = InventoryItem.objects.select_for_update().get(pk=item_id)
+        except InventoryItem.DoesNotExist:
+            return JsonResponse({"detail": "Inventory item not found."}, status=404)
         movement = StockMovement(
             item=item,
             movement_type=data.get("movement_type"),
@@ -347,7 +382,32 @@ def stock_movements(request):
             return error
         balance = (
             StockMovement.objects.filter(item=item)
-            .aggregate(balance=item_stock_expression())["balance"]
+            .aggregate(
+                balance=Sum(
+                    Case(
+                        When(
+                            movement_type__in=[
+                                StockMovement.MovementType.OPENING,
+                                StockMovement.MovementType.RECEIPT,
+                                StockMovement.MovementType.ADJUSTMENT_IN,
+                            ],
+                            then=F("quantity"),
+                        ),
+                        When(
+                            movement_type__in=[
+                                StockMovement.MovementType.ISSUE,
+                                StockMovement.MovementType.ADJUSTMENT_OUT,
+                            ],
+                            then=-F("quantity"),
+                        ),
+                        default=Decimal("0"),
+                        output_field=DecimalField(
+                            max_digits=14,
+                            decimal_places=3,
+                        ),
+                    )
+                )
+            )["balance"]
             or Decimal("0")
         )
         if movement.movement_type in {
@@ -365,7 +425,8 @@ def stock_movements(request):
                 status=409,
             )
         try:
-            movement.save()
+            with transaction.atomic():
+                movement.save()
         except IntegrityError:
             return JsonResponse(
                 {

@@ -115,6 +115,7 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 
 USE_TZ = True
+CURRENCY_CODE = os.getenv("CURRENCY_CODE", "PKR").upper()
 
 
 # Static files (CSS, JavaScript, Images)
