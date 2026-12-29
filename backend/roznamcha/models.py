@@ -95,6 +95,15 @@ class OCRDraftRow(models.Model):
     )
     reviewed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    posted_expense = models.ForeignKey(
+        "core.Expense", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="roznamcha_draft_rows",
+    )
+    posted_cashbook_entry = models.ForeignKey(
+        "core.CashbookEntry", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="roznamcha_draft_rows",
+    )
+    posted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["scan_id", "row_number", "created_at"]
