@@ -5,8 +5,10 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_http_methods
 
+from core.models import CashbookAccount, CashbookEntry
 from workforce.models import Attendance, Employee, EmployeeLedgerEntry, PayrollPeriod, PayrollRecord
 
 
@@ -304,22 +306,252 @@ def employee_ledger(request):
     return JsonResponse(ledger_payload(entry), status=201)
 
 
-@require_http_methods(["GET"])
+def payroll_period_payload(period):
+    return {
+        "id": period.pk,
+        "start_date": period.start_date.isoformat(),
+        "end_date": period.end_date.isoformat(),
+        "pay_date": period.pay_date.isoformat(),
+        "is_closed": period.is_closed,
+        "record_count": period.records.count(),
+        "paid_count": period.records.filter(status=PayrollRecord.Status.PAID).count(),
+        "outstanding_total": str(sum(
+            (record.amount_due for record in period.records.all()),
+            Decimal("0"),
+        )),
+    }
+
+
+def payroll_record_payload(record):
+    return {
+        "id": record.pk,
+        "period_id": record.period_id,
+        "employee_id": record.employee_id,
+        "employee_code": record.employee.employee_code,
+        "employee_name": record.employee.name_en,
+        "payable_days": str(record.payable_days),
+        "gross_pay": str(record.gross_pay),
+        "approved_deductions": str(record.approved_deductions),
+        "bonus": str(record.bonus),
+        "net_pay": str(record.net_pay),
+        "amount_paid": str(record.amount_paid),
+        "amount_due": str(record.amount_due),
+        "status": record.status,
+    }
+
+
+@require_http_methods(["GET", "POST"])
 def payroll_periods(request):
     if not request.user.is_authenticated:
         return JsonResponse({"detail": "Authentication required."}, status=401)
     if not is_manager(request.user):
         return JsonResponse({"detail": "Manager permission required."}, status=403)
-    periods = PayrollPeriod.objects.prefetch_related("records").all()
-    results = []
-    for period in periods:
-        results.append({
-            "id": period.pk,
-            "start_date": period.start_date.isoformat(),
-            "end_date": period.end_date.isoformat(),
-            "pay_date": period.pay_date.isoformat(),
-            "is_closed": period.is_closed,
-            "record_count": period.records.count(),
-            "paid_count": period.records.filter(status=PayrollRecord.Status.PAID).count(),
-        })
-    return JsonResponse({"results": results})
+    if request.method == "GET":
+        periods = PayrollPeriod.objects.prefetch_related("records").all()
+        return JsonResponse({"results": [payroll_period_payload(item) for item in periods]})
+
+    payload, error = read_json(request)
+    if error:
+        return error
+    unknown = sorted(set(payload) - {"start_date", "end_date", "pay_date"})
+    if unknown:
+        return JsonResponse({"errors": {"unknown_fields": unknown}}, status=400)
+    parsed = {}
+    for field in ("start_date", "end_date", "pay_date"):
+        value = parse_date(str(payload.get(field, "")))
+        if value is None:
+            return JsonResponse({"errors": {field: ["Enter a valid ISO date."]}}, status=400)
+        parsed[field] = value
+    period = PayrollPeriod(**parsed)
+    try:
+        period.full_clean()
+        period.save()
+    except ValidationError as exc:
+        return validation_error_response(exc)
+    except IntegrityError:
+        return JsonResponse({"detail": "A payroll period with these dates already exists."}, status=409)
+    return JsonResponse(payroll_period_payload(period), status=201)
+
+
+@require_http_methods(["GET", "POST"])
+def payroll_records(request, period_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"detail": "Authentication required."}, status=401)
+    if not is_manager(request.user):
+        return JsonResponse({"detail": "Manager permission required."}, status=403)
+    try:
+        period = PayrollPeriod.objects.get(pk=period_id)
+    except PayrollPeriod.DoesNotExist:
+        return JsonResponse({"detail": "Payroll period not found."}, status=404)
+    if request.method == "GET":
+        records = period.records.select_related("employee")
+        return JsonResponse({"results": [payroll_record_payload(item) for item in records]})
+    if period.is_closed:
+        return JsonResponse({"detail": "Payroll period is closed."}, status=409)
+
+    payload, error = read_json(request)
+    if error:
+        return error
+    allowed = {"employee_id", "payable_days", "gross_pay", "approved_deductions", "bonus"}
+    unknown = sorted(set(payload) - allowed)
+    if unknown:
+        return JsonResponse({"errors": {"unknown_fields": unknown}}, status=400)
+    try:
+        employee_id = int(payload.get("employee_id"))
+        employee = Employee.objects.get(pk=employee_id, status=Employee.Status.ACTIVE)
+    except (TypeError, ValueError, Employee.DoesNotExist):
+        return JsonResponse({"errors": {"employee_id": ["Select an active employee."]}}, status=400)
+
+    amounts = {}
+    for field, default in (("payable_days", "0"), ("gross_pay", None), ("approved_deductions", "0"), ("bonus", "0")):
+        raw = payload.get(field, default)
+        try:
+            value = Decimal(str(raw))
+        except (InvalidOperation, TypeError, ValueError):
+            return JsonResponse({"errors": {field: ["Enter a valid number."]}}, status=400)
+        if not value.is_finite() or value < 0:
+            return JsonResponse({"errors": {field: ["Value must be zero or greater."]}}, status=400)
+        amounts[field] = value
+    net_pay = amounts["gross_pay"] + amounts["bonus"] - amounts["approved_deductions"]
+    if net_pay < 0:
+        return JsonResponse({"errors": {"approved_deductions": ["Deductions cannot exceed gross pay plus bonus."]}}, status=400)
+
+    record = PayrollRecord(
+        period=period,
+        employee=employee,
+        payable_days=amounts["payable_days"],
+        gross_pay=amounts["gross_pay"],
+        approved_deductions=amounts["approved_deductions"],
+        bonus=amounts["bonus"],
+        net_pay=net_pay,
+    )
+    try:
+        record.full_clean()
+        record.save()
+    except ValidationError as exc:
+        return validation_error_response(exc)
+    except IntegrityError:
+        return JsonResponse({"detail": "A payroll record already exists for this employee and period."}, status=409)
+    return JsonResponse(payroll_record_payload(record), status=201)
+
+
+@require_http_methods(["POST"])
+def approve_payroll_record(request, record_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"detail": "Authentication required."}, status=401)
+    if not is_manager(request.user):
+        return JsonResponse({"detail": "Manager permission required."}, status=403)
+    with transaction.atomic():
+        try:
+            record = PayrollRecord.objects.select_for_update().select_related("employee", "period").get(pk=record_id)
+        except PayrollRecord.DoesNotExist:
+            return JsonResponse({"detail": "Payroll record not found."}, status=404)
+        if record.period.is_closed:
+            return JsonResponse({"detail": "Payroll period is closed."}, status=409)
+        if record.status != PayrollRecord.Status.DRAFT:
+            return JsonResponse({"detail": "Only draft payroll records can be approved."}, status=409)
+        record.status = PayrollRecord.Status.APPROVED
+        record.approved_by = request.user
+        record.save(update_fields=["status", "approved_by", "updated_at"])
+    return JsonResponse(payroll_record_payload(record))
+
+
+@require_http_methods(["POST"])
+def payroll_record_payment(request, record_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"detail": "Authentication required."}, status=401)
+    if not is_manager(request.user):
+        return JsonResponse({"detail": "Manager permission required."}, status=403)
+    payload, error = read_json(request)
+    if error:
+        return error
+    unknown = sorted(set(payload) - {"account_id", "amount", "transaction_date", "reference"})
+    if unknown:
+        return JsonResponse({"errors": {"unknown_fields": unknown}}, status=400)
+    try:
+        account_id = int(payload.get("account_id"))
+        account = CashbookAccount.objects.get(pk=account_id, is_active=True)
+    except (TypeError, ValueError, CashbookAccount.DoesNotExist):
+        return JsonResponse({"errors": {"account_id": ["Select an active cash account."]}}, status=400)
+    try:
+        amount = Decimal(str(payload.get("amount")))
+    except (InvalidOperation, TypeError, ValueError):
+        return JsonResponse({"errors": {"amount": ["Enter a valid amount."]}}, status=400)
+    if not amount.is_finite() or amount <= 0:
+        return JsonResponse({"errors": {"amount": ["Amount must be greater than zero."]}}, status=400)
+    transaction_date = parse_date(str(payload.get("transaction_date") or timezone.localdate().isoformat()))
+    if transaction_date is None:
+        return JsonResponse({"errors": {"transaction_date": ["Enter a valid ISO date."]}}, status=400)
+
+    with transaction.atomic():
+        try:
+            record = PayrollRecord.objects.select_for_update().select_related("employee", "period").get(pk=record_id)
+        except PayrollRecord.DoesNotExist:
+            return JsonResponse({"detail": "Payroll record not found."}, status=404)
+        if record.period.is_closed:
+            return JsonResponse({"detail": "Payroll period is closed."}, status=409)
+        if record.status not in {PayrollRecord.Status.APPROVED, PayrollRecord.Status.PART_PAID}:
+            return JsonResponse({"detail": "Approve payroll before recording payment."}, status=409)
+        if amount > record.amount_due:
+            return JsonResponse({"errors": {"amount": ["Payment exceeds the outstanding payroll amount."]}}, status=409)
+        reference = payload.get("reference") or f"PAYROLL-{record.pk}"
+        cash_entry = CashbookEntry(
+            account=account,
+            entry_type=CashbookEntry.EntryType.OUTFLOW,
+            amount=amount,
+            transaction_date=transaction_date,
+            category="payroll",
+            description=f"Payroll payment to {record.employee.employee_code} for {record.period.start_date} to {record.period.end_date}",
+            reference=reference,
+            created_by=request.user,
+        )
+        ledger_entry = EmployeeLedgerEntry(
+            employee=record.employee,
+            transaction_date=transaction_date,
+            balance_side=EmployeeLedgerEntry.BalanceSide.EMPLOYEE_PAYABLE,
+            effect=EmployeeLedgerEntry.Effect.DECREASE,
+            entry_type=EmployeeLedgerEntry.EntryType.PAYMENT,
+            amount=amount,
+            description_en="Payroll payment",
+            reference=reference,
+            created_by=request.user,
+        )
+        try:
+            cash_entry.full_clean()
+            ledger_entry.full_clean()
+        except ValidationError as exc:
+            return validation_error_response(exc)
+        cash_entry.save()
+        ledger_entry.save()
+        record.amount_paid += amount
+        record.status = (
+            PayrollRecord.Status.PAID
+            if record.amount_paid == record.net_pay
+            else PayrollRecord.Status.PART_PAID
+        )
+        record.save(update_fields=["amount_paid", "status", "updated_at"])
+    return JsonResponse({
+        "payroll": payroll_record_payload(record),
+        "cashbook_entry_id": cash_entry.pk,
+        "employee_ledger_entry_id": str(ledger_entry.pk),
+    }, status=201)
+
+
+@require_http_methods(["POST"])
+def close_payroll_period(request, period_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"detail": "Authentication required."}, status=401)
+    if not is_manager(request.user):
+        return JsonResponse({"detail": "Manager permission required."}, status=403)
+    with transaction.atomic():
+        try:
+            period = PayrollPeriod.objects.select_for_update().get(pk=period_id)
+        except PayrollPeriod.DoesNotExist:
+            return JsonResponse({"detail": "Payroll period not found."}, status=404)
+        if not period.records.exists():
+            return JsonResponse({"detail": "A payroll period with no records cannot be closed."}, status=409)
+        if period.records.exclude(status=PayrollRecord.Status.PAID).exists():
+            return JsonResponse({"detail": "All payroll records must be fully paid before closing."}, status=409)
+        period.is_closed = True
+        period.save(update_fields=["is_closed"])
+    return JsonResponse(payroll_period_payload(period))
