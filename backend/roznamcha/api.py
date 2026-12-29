@@ -1,6 +1,6 @@
 from decimal import Decimal, InvalidOperation
 
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db import transaction
 from django.http import JsonResponse
 from django.utils.dateparse import parse_date
@@ -336,7 +336,7 @@ def post_draft_row(request, row_id):
     from core.models import CashbookAccount, CashbookEntry, Expense
 
     try:
-        row = OCRDraftRow.objects.select_for_update().select_related(
+        row = OCRDraftRow.objects.select_related(
             "posted_expense", "posted_cashbook_entry"
         ).get(pk=row_id)
     except (OCRDraftRow.DoesNotExist, ValueError):
