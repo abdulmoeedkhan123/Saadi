@@ -3,6 +3,7 @@ from django.urls import path
 from core import api
 from core import agriculture_api
 from core import finance_api
+from core import finance_reports
 from core import livestock_api
 from core import silage_api
 from core import sheet_api
