@@ -164,4 +164,5 @@
   $("#lang-en").addEventListener("click",()=>setLanguage("en"));
   $("#lang-ur").addEventListener("click",()=>setLanguage("ur"));
   refresh();
+  refreshMetrics();
 })();
