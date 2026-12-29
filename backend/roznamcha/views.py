@@ -1,7 +1,9 @@
 from django.shortcuts import render
+from django.views.decorators.csrf import ensure_csrf_cookie
 from roznamcha.api import denied
 
 
+@ensure_csrf_cookie
 def workspace(request):
     error = denied(request)
     if error:
