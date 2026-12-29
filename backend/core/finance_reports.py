@@ -275,7 +275,7 @@ def cashbook_csv_export(request):
         entries = entries.filter(account_id=account_id)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="agri360-roznamcha.csv"'
-    response.write("\\ufeff")
+    response.write("\ufeff")
     writer = csv.writer(response)
     writer.writerow([
         "transaction_date", "account", "entry_type", "amount", "category",
