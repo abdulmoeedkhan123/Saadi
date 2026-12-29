@@ -179,3 +179,18 @@ class Phase3MachineryApiTests(TestCase):
             "quantity": "5",
         })
         self.assertEqual(response.status_code, 404)
+
+
+class Phase3OperationsSummaryTests(TestCase):
+    def test_summary_endpoint_returns_counts_alerts_and_production(self):
+        user = get_user_model().objects.create_user(
+            username="phase3-summary-user", password="test-password",
+        )
+        self.client.force_login(user)
+        response = self.client.get("/api/v1/operations/summary/")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertIn("counts", payload)
+        self.assertIn("production", payload)
+        self.assertIn("low_stock_items", payload)
+        self.assertIn("upcoming_harvests_30_days", payload)
