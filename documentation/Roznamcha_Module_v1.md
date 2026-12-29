@@ -15,7 +15,7 @@ The current v1 supports:
 
 ## API endpoints
 
-All endpoints require an authenticated Django user.
+All Roznamcha cashbook endpoints require an authenticated Django user in the Django `Owner` or `Manager` group. Django staff and superusers are also permitted. Other authenticated users receive HTTP 403.
 
 ### Accounts
 
@@ -68,7 +68,7 @@ The Roznamcha tests cover Urdu description storage and daily summary calculation
 
 ## Important limitations before production
 
-- The current API uses the project's existing authenticated-session pattern. Production deployment still needs a complete role/permission review so only authorised owner/manager accounts can view or enter financial data.
+- The current API uses the project's existing authenticated-session pattern. Cashbook accounts, entries, payment creation, and daily summary are restricted to Owner/Manager groups (plus Django staff/superusers). Review role assignments before production.
 - The daily summary is a cashbook summary, not a profit-and-loss statement.
 - Cashbook transaction edit/reversal workflow and approval workflow need a controlled audit design before production.
 - The frontend form, Urdu RTL layout, receipt attachment, and printable daily report are the next delivery items.
