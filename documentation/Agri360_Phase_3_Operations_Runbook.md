@@ -50,9 +50,11 @@ The operations page requires an authenticated Django session. Browser POST reque
 - Record repairs, downtime, and optional supplier/expense links.
 
 ### Workforce
-- Owner/Manager users can register employees.
+- Owner/Manager users can register employees and create weekly payroll periods.
+- Payroll drafts accept reviewed payable days, gross pay, deductions and bonuses; net pay is calculated and validated.
+- Managers approve drafts, post partial/final payments to the cashbook and employee ledger, and close a period only after every payroll record is fully paid.
 - Employee accounts linked to an employee profile can self-service check in and check out.
-- Existing workforce APIs retain manager restrictions for employee and payroll administration.
+- Automatic payroll calculation from attendance is not enabled; payroll amounts must be reviewed and entered by a manager.
 
 ## Important data-entry controls
 
@@ -91,6 +93,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test core.test_operations_dashboard
 python manage.py test core.test_phase3_api
+python manage.py test workforce.test_payroll_api
 python manage.py test
 ```
 
