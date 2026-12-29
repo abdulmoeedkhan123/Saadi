@@ -2,6 +2,7 @@ import json
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from core.google_sheets import GoogleSheetsClient
@@ -16,6 +17,8 @@ class RegisterApiTests(TestCase):
             password="test-password",
         )
         self.client.force_login(self.user)
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.user.groups.add(manager_group)
 
     def post_json(self, path, data):
         return self.client.post(
