@@ -643,15 +643,17 @@ def cashbook_daily_summary(request):
     for account in accounts:
         entries = CashbookEntry.objects.filter(account=account)
         opening = Decimal("0")
-        for entry in entries.filter(transaction_date__lt=transaction_date):
-            if entry.entry_type in (CashbookEntry.EntryType.OPENING, CashbookEntry.EntryType.INFLOW):
+        for entry in entries.filter(transaction_date__lte=transaction_date):
+            if entry.entry_type == CashbookEntry.EntryType.OPENING:
                 opening += entry.amount
-            elif entry.entry_type == CashbookEntry.EntryType.OUTFLOW:
+            elif entry.transaction_date < transaction_date and entry.entry_type == CashbookEntry.EntryType.INFLOW:
+                opening += entry.amount
+            elif entry.transaction_date < transaction_date and entry.entry_type == CashbookEntry.EntryType.OUTFLOW:
                 opening -= entry.amount
 
         day_entries = entries.filter(transaction_date=transaction_date)
         inflow = day_entries.filter(
-            entry_type__in=[CashbookEntry.EntryType.OPENING, CashbookEntry.EntryType.INFLOW]
+            entry_type=CashbookEntry.EntryType.INFLOW
         ).aggregate(total=Sum("amount"))["total"] or Decimal("0")
         outflow = day_entries.filter(
             entry_type=CashbookEntry.EntryType.OUTFLOW
