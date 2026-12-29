@@ -113,9 +113,21 @@
     finally { button.disabled=false; }
   }));
   async function refreshMetrics() {
-    for(const [name,id] of [["fields","metric-fields"],["seasons","metric-seasons"],["batches","metric-batches"],["animals","metric-animals"],["items","metric-items"]]) {
-      try { const data=await api(collections[name].url); $("#"+id).textContent=(data.results||[]).length; } catch(_){}
-    }
+    try {
+      const summary=await api("/api/v1/operations/summary/");
+      const counts=summary.counts || {};
+      $("#metric-fields").textContent=counts.active_fields ?? "—";
+      $("#metric-seasons").textContent=counts.crop_seasons ?? "—";
+      $("#metric-batches").textContent=counts.silage_batches ?? "—";
+      $("#metric-animals").textContent=counts.active_animals ?? "—";
+      $("#metric-items").textContent=counts.inventory_items ?? "—";
+      const stock=$("#low-stock-alerts"); stock.replaceChildren();
+      if(!(summary.low_stock_items||[]).length) stock.textContent="No items at or below reorder level.";
+      else (summary.low_stock_items||[]).forEach(item=>{const p=document.createElement("p");p.textContent=item.sku+" · "+item.name_en+": "+item.current_stock+" "+item.unit+" (reorder "+item.reorder_level+")";stock.appendChild(p);});
+      const harvest=$("#upcoming-harvests"); harvest.replaceChildren();
+      if(!(summary.upcoming_harvests_30_days||[]).length) harvest.textContent="No harvests scheduled in the next 30 days.";
+      else (summary.upcoming_harvests_30_days||[]).forEach(item=>{const p=document.createElement("p");p.textContent=item.expected_harvest_date+" · "+item.field__code+" · "+item.crop__name_en+" ("+item.season_name+")";harvest.appendChild(p);});
+    } catch(error) { showNotice(error.message,true); }
   }
   $("#silage-payment-form").addEventListener("submit",async event=>{
     event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;
