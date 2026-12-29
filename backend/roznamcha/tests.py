@@ -1,0 +1,138 @@
+import json
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+
+from roznamcha.models import OCRDraftRow, RegisterScan
+
+
+class RoznamchaScanApiTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.manager = user_model.objects.create_user(username="roz-manager", password="test")
+        group, _ = Group.objects.get_or_create(name="Manager")
+        self.manager.groups.add(group)
+        self.client.force_login(self.manager)
+
+    def test_manager_can_upload_scan_and_choose_page_type(self):
+        upload = SimpleUploadedFile("page.jpg", b"fake-image-bytes", content_type="image/jpeg")
+        response = self.client.post(
+            "/api/v1/roznamcha/scans/",
+            {"file": upload, "page_type": "expense"},
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["page_type"], "expense")
+        self.assertEqual(response.json()["status"], "ocr_pending")
+
+    def test_unsupported_upload_is_rejected(self):
+        upload = SimpleUploadedFile("page.exe", b"bad", content_type="application/octet-stream")
+        response = self.client.post(
+            "/api/v1/roznamcha/scans/",
+            {"file": upload, "page_type": "unknown"},
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_draft_rows_require_manager_and_can_be_reviewed(self):
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        response = self.client.post(
+            f"/api/v1/roznamcha/scans/{scan.pk}/draft-rows/",
+            data=json.dumps({"rows": [{
+                "transaction_date": "2026-12-24",
+                "entry_type": "expense",
+                "description_ur": "ڈیزل",
+                "amount": "2500",
+                "raw_text": "ڈیزل 2500",
+            }]}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        row_id = response.json()["results"][0]["id"]
+        response = self.client.patch(
+            f"/api/v1/roznamcha/draft-rows/{row_id}/review/",
+            data=json.dumps({"status": "accepted"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], OCRDraftRow.Status.ACCEPTED)
+        self.assertEqual(OCRDraftRow.objects.get(pk=row_id).reviewed_by, self.manager)
+
+    def test_acceptance_requires_complete_verified_fields(self):
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        row = OCRDraftRow.objects.create(scan=scan, row_number=1)
+        response = self.client.patch(
+            f"/api/v1/roznamcha/draft-rows/{row.pk}/review/",
+            data=json.dumps({"status": "accepted"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+
+    @patch(
+        "roznamcha.api.extract_register_page"
+    )
+    def test_process_scan_classifies_page_and_creates_review_drafts(self, mock_extract):
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        mock_extract.return_value = {
+            "page_type": "expense",
+            "register_date": "2026-12-24",
+            "raw_text": "ڈیزل 2500",
+            "rows": [{
+                "transaction_date": "2026-12-24",
+                "entry_type": "expense",
+                "description_ur": "ڈیزل",
+                "description_en": "Diesel",
+                "amount": "2500",
+                "raw_text": "ڈیزل 2500",
+                "confidence": 0.82,
+            }],
+        }
+        response = self.client.post(f"/api/v1/roznamcha/scans/{scan.pk}/process/")
+        self.assertEqual(response.status_code, 200)
+        scan.refresh_from_db()
+        row = scan.draft_rows.get()
+        self.assertEqual(scan.detected_page_type, "expense")
+        self.assertEqual(scan.page_type, "expense")
+        self.assertEqual(scan.status, RegisterScan.Status.REVIEW)
+        self.assertEqual(row.amount, 2500)
+        self.assertEqual(row.status, OCRDraftRow.Status.NEEDS_REVIEW)
+
+    @patch(
+        "roznamcha.api.extract_register_page"
+    )
+    def test_process_scan_preserves_manual_page_type_override(self, mock_extract):
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            page_type="income",
+            uploaded_by=self.manager,
+        )
+        mock_extract.return_value = {
+            "page_type": "expense", "register_date": None,
+            "raw_text": "", "rows": [],
+        }
+        response = self.client.post(f"/api/v1/roznamcha/scans/{scan.pk}/process/")
+        self.assertEqual(response.status_code, 200)
+        scan.refresh_from_db()
+        self.assertEqual(scan.detected_page_type, "expense")
+        self.assertEqual(scan.page_type, "income")
+
+    def test_worker_cannot_process_scans(self):
+        worker = get_user_model().objects.create_user(username="roz-worker", password="test")
+        self.client.force_login(worker)
+        response = self.client.post("/api/v1/roznamcha/scans/00000000-0000-0000-0000-000000000000/process/")
+        self.assertEqual(response.status_code, 403)

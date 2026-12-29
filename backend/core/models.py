@@ -1114,6 +1114,7 @@ class CashbookEntry(models.Model):
     transaction_date = models.DateField(default=timezone.localdate)
     category = models.CharField(max_length=64, blank=True)
     description = models.TextField(blank=True)
+    description_ur = models.TextField(blank=True)
     reference = models.CharField(max_length=100, blank=True)
     payment_method = models.CharField(
         max_length=20,
