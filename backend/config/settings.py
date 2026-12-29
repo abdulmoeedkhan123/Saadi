@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core.apps.CoreConfig",
     "workforce.apps.WorkforceConfig",
+    "roznamcha.apps.RoznamchaConfig",
 ]
 
 MIDDLEWARE = [
@@ -126,6 +127,9 @@ GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON = os.getenv(
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 STATIC_URL = "static/"
 
