@@ -47,6 +47,16 @@ PAYMENT_FIELDS = {
 }
 
 
+FINANCE_MANAGER_GROUPS = {"Owner", "Manager"}
+
+
+def finance_manager_error(request):
+    user = request.user
+    if user.is_superuser or user.is_staff or user.groups.filter(name__in=FINANCE_MANAGER_GROUPS).exists():
+        return None
+    return JsonResponse({"detail": "Owner or manager permission required."}, status=403)
+
+
 def unknown_fields(data, allowed_fields):
     fields = sorted(set(data) - allowed_fields)
     if fields:
@@ -407,6 +417,9 @@ def cashbook_entry_data(entry):
 
 @api_endpoint("GET", "POST")
 def cashbook_accounts(request):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     if request.method == "GET":
         accounts = CashbookAccount.objects.annotate(
             balance=account_balance_expression(),
@@ -478,6 +491,9 @@ def cashbook_accounts(request):
 
 @api_endpoint("GET", "PATCH", "DELETE")
 def cashbook_account_detail(request, pk):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     try:
         account = CashbookAccount.objects.annotate(
             balance=account_balance_expression(),
@@ -519,6 +535,9 @@ def payment_data(entry):
 
 
 def create_payment(request, record_model, pk, record_type):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     data, error = read_json(request)
     if error:
         return error
@@ -615,6 +634,9 @@ def expense_payments(request, pk):
 
 @api_endpoint("GET")
 def cashbook_daily_summary(request):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     """Return opening balance, daily movement totals, and closing balance."""
     raw_date = request.GET.get("date")
     transaction_date, error = parse_transaction_date(
@@ -688,6 +710,9 @@ def cashbook_daily_summary(request):
 
 @api_endpoint("GET", "POST")
 def cashbook_entries(request):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     if request.method == "GET":
         entries = CashbookEntry.objects.select_related(
             "account",
