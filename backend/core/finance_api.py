@@ -803,6 +803,7 @@ def cashbook_entries(request):
             transaction_date=transaction_date,
             category=data.get("category", ""),
             description=data.get("description", ""),
+            description_ur=data.get("description_ur", ""),
             reference=data.get("reference", ""),
             payment_method=data.get(
                 "payment_method",

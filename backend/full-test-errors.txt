@@ -1,0 +1,95 @@
+Creating test database for alias 'default' ('test_agri360')...
+Found 35 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: admin, auth, contenttypes, core, roznamcha, sessions, workforce
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying core.0001_initial... OK
+  Applying core.0002_cashbookaccount_expense_purchase_cashbookentry_and_more... OK
+  Applying core.0003_alter_cashbookaccount_account_type_and_more... OK
+  Applying core.0004_animal_animalpurchase_animalweight_crop_cropseason_and_more... OK
+  Applying core.0005_cashbookentry_description_ur... OK
+  Applying roznamcha.0001_initial... OK
+  Applying sessions.0001_initial... OK
+  Applying workforce.0001_initial...test_append_only_tabs_cannot_be_modified (core.tests.GoogleSheetsApiTests.test_append_only_tabs_cannot_be_modified) ... ok
+test_archive_post_appends_raw_fields_and_rejects_duplicate_ids (core.tests.GoogleSheetsApiTests.test_archive_post_appends_raw_fields_and_rejects_duplicate_ids) ... ok
+test_archive_rows_are_read_from_google_sheet (core.tests.GoogleSheetsApiTests.test_archive_rows_are_read_from_google_sheet) ... ok
+test_reference_tab_update_preserves_row_id (core.tests.GoogleSheetsApiTests.test_reference_tab_update_preserves_row_id) ... ok
+test_sheet_api_requires_authentication (core.tests.GoogleSheetsApiTests.test_sheet_api_requires_authentication) ... ok
+test_sheet_header_mismatch_is_reported (core.tests.GoogleSheetsApiTests.test_sheet_header_mismatch_is_reported) ... The Document_Archive tab headers do not match the configured schema.
+ok
+test_unlisted_formula_tabs_are_not_exposed (core.tests.GoogleSheetsApiTests.test_unlisted_formula_tabs_are_not_exposed) ... ok
+test_writes_use_raw_values_and_encoded_ranges (core.tests.GoogleSheetsClientTests.test_writes_use_raw_values_and_encoded_ranges) ... ok
+test_cashbook_accepts_manual_inflows_and_updates_balance (core.tests.RegisterApiTests.test_cashbook_accepts_manual_inflows_and_updates_balance) ... ok
+test_cashbook_rejects_unlinked_outflows_and_duplicate_openings (core.tests.RegisterApiTests.test_cashbook_rejects_unlinked_outflows_and_duplicate_openings) ... ok
+test_expense_payment_is_a_linked_cashbook_outflow (core.tests.RegisterApiTests.test_expense_payment_is_a_linked_cashbook_outflow) ... ok
+test_invalid_contact_and_duplicate_inventory_sku_are_rejected (core.tests.RegisterApiTests.test_invalid_contact_and_duplicate_inventory_sku_are_rejected) ... ok
+test_inventory_stock_is_derived_from_append_only_movements (core.tests.RegisterApiTests.test_inventory_stock_is_derived_from_append_only_movements) ... ok
+test_operation_collections_are_available_to_authenticated_users (core.tests.RegisterApiTests.test_operation_collections_are_available_to_authenticated_users) ... ok
+test_operation_collections_require_authentication (core.tests.RegisterApiTests.test_operation_collections_require_authentication) ... ok
+test_purchase_receipt_and_split_payments_reconcile_stock_and_cash_accounts (core.tests.RegisterApiTests.test_purchase_receipt_and_split_payments_reconcile_stock_and_cash_accounts) ... ok
+test_purchase_requires_lines_and_manual_stock_receipts_are_rejected (core.tests.RegisterApiTests.test_purchase_requires_lines_and_manual_stock_receipts_are_rejected) ... ok
+test_register_endpoints_require_authentication (core.tests.RegisterApiTests.test_register_endpoints_require_authentication) ... ok
+test_supplier_can_be_created_updated_and_archived (core.tests.RegisterApiTests.test_supplier_can_be_created_updated_and_archived) ... ok
+test_daily_summary_reports_opening_income_expenses_and_closing (core.tests.RoznamchaApiTests.test_daily_summary_reports_opening_income_expenses_and_closing) ... FAIL
+test_urdu_cashbook_description_is_saved_and_returned (core.tests.RoznamchaApiTests.test_urdu_cashbook_description_is_saved_and_returned) ... FAIL
+test_acceptance_requires_complete_verified_fields (roznamcha.tests.RoznamchaScanApiTests.test_acceptance_requires_complete_verified_fields) ... ok
+test_draft_rows_require_manager_and_can_be_reviewed (roznamcha.tests.RoznamchaScanApiTests.test_draft_rows_require_manager_and_can_be_reviewed) ... ok
+test_manager_can_upload_scan_and_choose_page_type (roznamcha.tests.RoznamchaScanApiTests.test_manager_can_upload_scan_and_choose_page_type) ... ok
+test_process_scan_classifies_page_and_creates_review_drafts (roznamcha.tests.RoznamchaScanApiTests.test_process_scan_classifies_page_and_creates_review_drafts) ... ok
+test_process_scan_preserves_manual_page_type_override (roznamcha.tests.RoznamchaScanApiTests.test_process_scan_preserves_manual_page_type_override) ... ok
+test_unsupported_upload_is_rejected (roznamcha.tests.RoznamchaScanApiTests.test_unsupported_upload_is_rejected) ... ok
+test_worker_cannot_process_scans (roznamcha.tests.RoznamchaScanApiTests.test_worker_cannot_process_scans) ... ok
+test_ledger_entry_cannot_be_edited_or_deleted (workforce.tests.WorkforceApiTests.test_ledger_entry_cannot_be_edited_or_deleted) ... ok
+test_manager_can_create_employee_ledger_entries_in_both_directions (workforce.tests.WorkforceApiTests.test_manager_can_create_employee_ledger_entries_in_both_directions) ... ok
+test_only_manager_can_create_employee_and_ledger_entry (workforce.tests.WorkforceApiTests.test_only_manager_can_create_employee_and_ledger_entry) ... ok
+test_payroll_period_requires_thursday_pay_date (workforce.tests.WorkforceApiTests.test_payroll_period_requires_thursday_pay_date) ... ok
+test_worker_can_check_in_and_out_with_gps (workforce.tests.WorkforceApiTests.test_worker_can_check_in_and_out_with_gps) ... ok
+test_worker_cannot_check_in_twice (workforce.tests.WorkforceApiTests.test_worker_cannot_check_in_twice) ... ok
+test_worker_only_sees_own_attendance_and_ledger (workforce.tests.WorkforceApiTests.test_worker_only_sees_own_attendance_and_ledger) ... ok
+
+======================================================================
+FAIL: test_daily_summary_reports_opening_income_expenses_and_closing (core.tests.RoznamchaApiTests.test_daily_summary_reports_opening_income_expenses_and_closing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspaces/Saadi/backend/core/tests.py", line 662, in test_daily_summary_reports_opening_income_expenses_and_closing
+    self.assertEqual(account.status_code, 201)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 201
+
+======================================================================
+FAIL: test_urdu_cashbook_description_is_saved_and_returned (core.tests.RoznamchaApiTests.test_urdu_cashbook_description_is_saved_and_returned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspaces/Saadi/backend/core/tests.py", line 641, in test_urdu_cashbook_description_is_saved_and_returned
+    self.assertEqual(account.status_code, 201)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 403 != 201
+
+----------------------------------------------------------------------
+Ran 35 tests in 22.431s
+
+FAILED (failures=2)
+Destroying test database for alias 'default' ('test_agri360')...
+ OK
+System check identified no issues (0 silenced).
