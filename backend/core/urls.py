@@ -58,6 +58,11 @@ urlpatterns = [
         finance_api.cashbook_daily_summary,
         name="cashbook-daily-summary",
     ),
+    path("finance/receivables/", finance_reports.customer_receivables, name="customer-receivables"),
+    path("finance/supplier-ledger/", finance_reports.supplier_ledger, name="supplier-ledger"),
+    path("finance/report/", finance_reports.financial_report, name="financial-report"),
+    path("finance/cashbook/export.csv", finance_reports.cashbook_csv_export, name="cashbook-csv-export"),
+    path("finance/cashbook/import-preview/", finance_reports.cashbook_csv_import_preview, name="cashbook-csv-import-preview"),
     path("agriculture/fields/", agriculture_api.fields, name="farm-field-list"),
     path("agriculture/crops/", agriculture_api.crops, name="crop-list"),
     path(
