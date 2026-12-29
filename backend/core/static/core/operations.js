@@ -117,7 +117,24 @@
       try { const data=await api(collections[name].url); $("#"+id).textContent=(data.results||[]).length; } catch(_){}
     }
   }
-  $("#silage-payment-form").addEventListener("submit",async event=>{\n    event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;\n    const button=$("button",form); button.disabled=true;\n    try { delete data.sale_id; await api("/api/v1/silage/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Silage customer receipt recorded."); await loadCollection("sales"); }\n    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}\n  });\n  $("#attendance-form").addEventListener("submit",async event=>{\n    event.preventDefault(); const form=event.currentTarget, data=serialize(form), button=$("button",form); button.disabled=true;\n    try { await api("/api/v1/workforce/attendance/",{method:"POST",body:JSON.stringify(data)}); showNotice("Attendance recorded."); }\n    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}\n  });\n  $("#meat-payment-form").addEventListener("submit",async event=>{\n    event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;\n    const button=$("button",form); button.disabled=true;\n    try { delete data.sale_id; await api("/api/v1/meat/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Customer receipt recorded."); await loadCollection("meat-sales"); }\n    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}\n  });\n  $("#weight-form").addEventListener("submit",async event=>{
+  $("#silage-payment-form").addEventListener("submit",async event=>{
+    event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;
+    const button=$("button",form); button.disabled=true;
+    try { delete data.sale_id; await api("/api/v1/silage/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Silage customer receipt recorded."); await loadCollection("sales"); }
+    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}
+  });
+  $("#attendance-form").addEventListener("submit",async event=>{
+    event.preventDefault(); const form=event.currentTarget, data=serialize(form), button=$("button",form); button.disabled=true;
+    try { await api("/api/v1/workforce/attendance/",{method:"POST",body:JSON.stringify(data)}); showNotice("Attendance recorded."); }
+    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}
+  });
+  $("#meat-payment-form").addEventListener("submit",async event=>{
+    event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;
+    const button=$("button",form); button.disabled=true;
+    try { delete data.sale_id; await api("/api/v1/meat/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Customer receipt recorded."); await loadCollection("meat-sales"); }
+    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}
+  });
+  $("#weight-form").addEventListener("submit",async event=>{
     event.preventDefault(); const form=event.currentTarget, data=serialize(form), animalId=data.animal_id;
     const button=$("button",form); button.disabled=true;
     try { delete data.animal_id; await api("/api/v1/livestock/animals/"+animalId+"/weights/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Animal weight saved."); await loadCollection("animals"); }
