@@ -76,3 +76,63 @@ class RoznamchaScanApiTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 400)
+
+
+    @__import__("unittest").mock.patch(
+        "roznamcha.api.extract_register_page"
+    )
+    def test_process_scan_classifies_page_and_creates_review_drafts(self, mock_extract):
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        mock_extract.return_value = {
+            "page_type": "expense",
+            "register_date": "2026-12-24",
+            "raw_text": "ڈیزل 2500",
+            "rows": [{
+                "transaction_date": "2026-12-24",
+                "entry_type": "expense",
+                "description_ur": "ڈیزل",
+                "description_en": "Diesel",
+                "amount": "2500",
+                "raw_text": "ڈیزل 2500",
+                "confidence": 0.82,
+            }],
+        }
+        response = self.client.post(f"/api/v1/roznamcha/scans/{scan.pk}/process/")
+        self.assertEqual(response.status_code, 200)
+        scan.refresh_from_db()
+        row = scan.draft_rows.get()
+        self.assertEqual(scan.detected_page_type, "expense")
+        self.assertEqual(scan.page_type, "expense")
+        self.assertEqual(scan.status, RegisterScan.Status.REVIEW)
+        self.assertEqual(row.amount, 2500)
+        self.assertEqual(row.status, OCRDraftRow.Status.NEEDS_REVIEW)
+
+    @__import__("unittest").mock.patch(
+        "roznamcha.api.extract_register_page"
+    )
+    def test_process_scan_preserves_manual_page_type_override(self, mock_extract):
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            page_type="income",
+            uploaded_by=self.manager,
+        )
+        mock_extract.return_value = {
+            "page_type": "expense", "register_date": None,
+            "raw_text": "", "rows": [],
+        }
+        response = self.client.post(f"/api/v1/roznamcha/scans/{scan.pk}/process/")
+        self.assertEqual(response.status_code, 200)
+        scan.refresh_from_db()
+        self.assertEqual(scan.detected_page_type, "expense")
+        self.assertEqual(scan.page_type, "income")
+
+    def test_worker_cannot_process_scans(self):
+        worker = get_user_model().objects.create_user(username="roz-worker", password="test")
+        self.client.force_login(worker)
+        response = self.client.post("/api/v1/roznamcha/scans/00000000-0000-0000-0000-000000000000/process/")
+        self.assertEqual(response.status_code, 403)
