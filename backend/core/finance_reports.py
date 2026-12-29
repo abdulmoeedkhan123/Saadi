@@ -352,19 +352,19 @@ def cashbook_csv_import_preview(request):
             if CashbookEntry.objects.filter(
                 account=account, transaction_date=parsed_date,
                 entry_type=entry_type, amount=amount,
-                reference=raw.get("reference", "").strip(),
+                reference=value("reference"),
             ).exists():
                 row_errors.append("A matching ledger row already exists.")
         item = {
             "line": line_number,
             "transaction_date": date_value,
-            "account": raw.get("account", "").strip(),
+            "account": value("account"),
             "entry_type": entry_type,
             "amount": str(amount) if amount is not None else None,
-            "category": raw.get("category", "").strip(),
+            "category": value("category"),
             "description_en": value("description_en"),
             "description_ur": value("description_ur"),
-            "reference": raw.get("reference", "").strip(),
+            "reference": value("reference"),
             "valid": not row_errors,
             "errors": row_errors,
         }
