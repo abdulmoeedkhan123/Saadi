@@ -1,12 +1,14 @@
-from django.conf import settings
+from decimal import Decimal, InvalidOperation
+
 from django.core.exceptions import ImproperlyConfigured
+from django.db import transaction
 from django.http import JsonResponse
+from django.utils.dateparse import parse_date
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from roznamcha.models import OCRDraftRow, RegisterScan
 from roznamcha.ocr_engine import extract_register_page
-
 
 MANAGER_GROUPS = {"Owner", "Manager"}
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -124,6 +126,108 @@ def scan_detail(request, scan_id):
     if "processing_note" in payload:
         scan.processing_note = str(payload["processing_note"])[:2000]
     scan.save()
+    return JsonResponse(scan_data(scan))
+
+
+@require_http_methods(["POST"])
+def process_scan(request, scan_id):
+    error = denied(request)
+    if error:
+        return error
+    try:
+        scan = RegisterScan.objects.get(pk=scan_id)
+    except (RegisterScan.DoesNotExist, ValueError):
+        return JsonResponse({"detail": "Not found."}, status=404)
+    if scan.status in {RegisterScan.Status.REVIEW, RegisterScan.Status.VERIFIED}:
+        return JsonResponse({"detail": "This scan has already been processed."}, status=409)
+
+    try:
+        extracted = extract_register_page(scan)
+    except ImproperlyConfigured as exc:
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = str(exc)[:2000]
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=503)
+    except ValueError as exc:
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = str(exc)[:2000]
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=422)
+
+    if not isinstance(extracted, dict):
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = "OCR provider returned invalid page data."
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=502)
+
+    page_type = extracted.get("page_type")
+    extracted_rows = extracted.get("rows")
+    if page_type not in RegisterScan.PageType.values or not isinstance(extracted_rows, list):
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = "OCR provider returned invalid page data."
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=502)
+
+    register_date_value = extracted.get("register_date")
+    register_date = parse_date(register_date_value) if register_date_value else None
+    if register_date_value and register_date is None:
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = "OCR provider returned an invalid register date."
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=502)
+
+    draft_rows_to_create = []
+    try:
+        for index, item in enumerate(extracted_rows, start=1):
+            if not isinstance(item, dict):
+                raise ValueError("OCR provider returned an invalid draft row.")
+            entry_type = item.get("entry_type", OCRDraftRow.EntryType.UNKNOWN)
+            if entry_type not in OCRDraftRow.EntryType.values:
+                raise ValueError("OCR provider returned an invalid entry type.")
+            transaction_date_value = item.get("transaction_date")
+            transaction_date = parse_date(transaction_date_value) if transaction_date_value else None
+            if transaction_date_value and transaction_date is None:
+                raise ValueError("OCR provider returned an invalid transaction date.")
+            amount_value = item.get("amount")
+            confidence_value = item.get("confidence")
+            amount = Decimal(str(amount_value)) if amount_value not in (None, "") else None
+            confidence = Decimal(str(confidence_value)) if confidence_value not in (None, "") else None
+            if (
+                amount is not None and amount < 0
+                or confidence is not None and not Decimal("0") <= confidence <= Decimal("1")
+            ):
+                raise ValueError("OCR provider returned an invalid amount or confidence.")
+            draft_rows_to_create.append(OCRDraftRow(
+                scan=scan,
+                row_number=index,
+                transaction_date=transaction_date,
+                entry_type=entry_type,
+                description_ur=item.get("description_ur", ""),
+                description_en=item.get("description_en", ""),
+                amount=amount,
+                raw_text=item.get("raw_text", ""),
+                confidence=confidence,
+            ))
+    except (InvalidOperation, ValueError) as exc:
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = str(exc)[:2000]
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=502)
+
+    with transaction.atomic():
+        scan.detected_page_type = page_type
+        if scan.page_type == RegisterScan.PageType.UNKNOWN:
+            scan.page_type = page_type
+        scan.register_date = register_date
+        scan.ocr_text = extracted.get("raw_text", "")
+        scan.status = RegisterScan.Status.REVIEW
+        scan.processing_note = ""
+        scan.save(update_fields=[
+            "detected_page_type", "page_type", "register_date", "ocr_text",
+            "status", "processing_note",
+        ])
+        OCRDraftRow.objects.bulk_create(draft_rows_to_create)
+
     return JsonResponse(scan_data(scan))
 
 
