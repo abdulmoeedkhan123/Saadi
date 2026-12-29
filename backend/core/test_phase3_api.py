@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -160,7 +161,7 @@ class Phase3MachineryApiTests(TestCase):
             "quantity": "15.5",
         })
         self.assertEqual(fuel.status_code, 201, fuel.content)
-        self.assertEqual(fuel.json()["quantity"], "15.500")
+        self.assertEqual(Decimal(fuel.json()["quantity"]), Decimal("15.500"))
         stock = self.client.get("/api/v1/inventory/items/").json()["results"][0]
         self.assertEqual(stock["current_stock"], "84.500")
 
