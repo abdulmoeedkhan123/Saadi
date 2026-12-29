@@ -62,3 +62,38 @@ These APIs are the backend foundation, not yet the milestone's register
 retirement point: Google Forms imports, reconciliation
 reports, and a transaction correction/reversal workflow must be completed and
 validated before duplicate daily registers are discontinued.
+
+
+## Finance and Roznamcha Phase 2 API additions
+
+The consolidated finance endpoints are manager-only and read balances from the
+existing operational ledgers:
+
+| Resource | Endpoint |
+| --- | --- |
+| Customer receivables | `GET /api/v1/finance/receivables/` |
+| Supplier ledger (purchases, supplier expenses, animal purchases) | `GET /api/v1/finance/supplier-ledger/` |
+| Financial summary | `GET /api/v1/finance/report/` |
+| Financial summary CSV | `GET /api/v1/finance/report/?format=csv` |
+| Cashbook CSV export | `GET /api/v1/finance/cashbook/export.csv` |
+| Cashbook CSV validation preview | `POST /api/v1/finance/cashbook/import-preview/` |
+
+Receivables include existing customer-linked silage and meat sales. Receipts
+remain the linked cashbook inflows created by the existing sale-payment
+workflow. Supplier balances aggregate purchase invoices, supplier-linked
+expenses and animal purchases; payments remain linked cashbook outflows.
+
+The CSV import endpoint is deliberately **preview-only**: it validates dates,
+accounts, amounts, directions and duplicate candidates, and does not post
+transactions. A persisted import-batch/review/commit workflow is still required
+before spreadsheet imports can be treated as complete. Cashbook outflows cannot
+be imported as free-standing rows because they must be linked to their payable
+source record.
+
+Roznamcha scan draft rows can now be listed with
+`GET /api/v1/roznamcha/scans/{scan_id}/draft-rows/?status=needs_review`.
+Managers can review up to 200 rows in one request with
+`POST /api/v1/roznamcha/draft-rows/bulk-review/`, using `row_ids` and
+`status` (`accepted` or `rejected`). Accepted rows still require the
+separate posting action; OCR never posts automatically. Review responses
+include reviewer/posting audit fields and English/Urdu status labels.
