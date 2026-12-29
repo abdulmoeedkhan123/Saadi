@@ -24,6 +24,21 @@
   <div id="notice" class="notice" role="status"></div>
   <section id="register" class="panel active">
     <div class="panel-head"><div><h2 data-en="Transactions" data-ur="لین دین">Transactions</h2><p data-en="Search the posted cashbook." data-ur="درج شدہ کیش بک تلاش کریں۔">Search the posted cashbook.</p></div><button class="secondary" id="export-csv" data-en="Export CSV" data-ur="سی ایس وی برآمد">Export CSV</button></div>
+    <details class="entry-panel" open><summary data-en="Add transaction" data-ur="نیا لین دین درج کریں">Add transaction</summary>
+      <form id="transaction-entry" class="entry-form">
+        <label><span data-en="Type" data-ur="قسم">Type</span><select name="kind" id="entry-kind"><option value="income">Cash income / نقد آمدن</option><option value="expense">Expense / اخراجات</option></select></label>
+        <label><span data-en="Date" data-ur="تاریخ">Date</span><input name="date" id="entry-date" type="date" required></label>
+        <label><span data-en="Cash account" data-ur="کیش اکاؤنٹ">Cash account</span><select name="account_id" id="entry-account" required></select></label>
+        <label><span data-en="Amount (PKR)" data-ur="رقم (روپے)">Amount (PKR)</span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+        <label><span data-en="Category" data-ur="زمرہ">Category</span><select name="category" id="entry-category"><option value="sales">Sales / فروخت</option><option value="other">Other / دیگر</option><option value="labor">Labor / مزدوری</option><option value="fuel">Fuel / ایندھن</option><option value="maintenance">Maintenance / مرمت</option><option value="utilities">Utilities / یوٹیلٹیز</option><option value="transport">Transport / ٹرانسپورٹ</option><option value="admin">Administration / انتظامی</option><option value="veterinary">Veterinary / ویٹرنری</option></select></label>
+        <label><span data-en="Department" data-ur="شعبہ">Department</span><select name="department"><option value="general">General / عمومی</option><option value="agriculture">Agriculture / زراعت</option><option value="silage">Silage / سائیلج</option><option value="livestock">Livestock / لائیوسٹاک</option><option value="meat">Meat / گوشت</option><option value="machinery">Machinery / مشینری</option></select></label>
+        <label><span data-en="Amount paid now (expense only)" data-ur="ابھی ادا شدہ رقم (صرف اخراجات)">Amount paid now (expense only)</span><input name="paid_now" type="number" min="0" step="0.01" value="0"></label>
+        <label class="wide"><span data-en="Description" data-ur="تفصیل">Description</span><input name="description" maxlength="2000" required></label>
+        <label><span data-en="Urdu description" data-ur="اردو تفصیل">Urdu description</span><input name="description_ur" maxlength="2000"></label>
+        <label><span data-en="Reference" data-ur="حوالہ">Reference</span><input name="reference" maxlength="100"></label>
+        <button class="primary" type="submit" data-en="Save transaction" data-ur="لین دین محفوظ کریں">Save transaction</button>
+      </form><p class="form-hint" data-en="Expenses are recorded as liabilities first; only the amount actually paid reduces cash. Income entered here is cash received, not credit sales." data-ur="اخراجات پہلے واجب الادا درج ہوتے ہیں؛ صرف ادا شدہ رقم نقد کم کرتی ہے۔ یہاں آمدن وصول شدہ نقد ہے، ادھار فروخت نہیں۔">Expenses are recorded as liabilities first; only the amount actually paid reduces cash. Income entered here is cash received, not credit sales.</p>
+    </details>
     <div class="filters"><input id="register-search" placeholder="Search description, category or reference"><input id="from-date" type="date" aria-label="From date"><input id="to-date" type="date" aria-label="To date"><button id="search-register" class="primary" data-en="Search" data-ur="تلاش">Search</button></div>
     <div id="register-table" class="table-wrap"></div><div id="register-pages" class="pager"></div>
   </section>
