@@ -5,6 +5,8 @@ from core import agriculture_api
 from core import finance_api
 from core import finance_reports
 from core import livestock_api
+from core import meat_api
+from core import machinery_api
 from core import silage_api
 from core import sheet_api
 
@@ -88,6 +90,13 @@ urlpatterns = [
         name="silage-sale-payments",
     ),
     path("livestock/animals/", livestock_api.animals, name="animal-list"),
+    path("meat/processing-batches/", meat_api.processing_batches, name="meat-processing-batches"),
+    path("meat/sales/", meat_api.sales, name="meat-sales"),
+    path("meat/sales/<int:pk>/payments/", meat_api.sale_payments, name="meat-sale-payments"),
+    path("machinery/", machinery_api.machines, name="machine-list"),
+    path("machinery/usage/", machinery_api.machine_usage, name="machine-usage-list"),
+    path("machinery/fuel/", machinery_api.machine_fuel, name="machine-fuel-list"),
+    path("machinery/repairs/", machinery_api.machine_repairs, name="machine-repair-list"),
     path(
         "livestock/animals/<int:pk>/weights/",
         livestock_api.animal_weights,
