@@ -52,7 +52,10 @@
     machines:{url:"/api/v1/machinery/",keys:["id","asset_code","name","machine_type","make_model","is_active"]},
     "machine-usage":{url:"/api/v1/machinery/usage/",keys:["id","machine_name","usage_date","hours","operator","activity"]},
     "machine-fuel":{url:"/api/v1/machinery/fuel/",keys:["id","machine_name","fuel_item","fuel_date","quantity"]},
-    "machine-repairs":{url:"/api/v1/machinery/repairs/",keys:["id","machine_name","repair_date","description","downtime_hours","expense_id"]}
+    "machine-repairs":{url:"/api/v1/machinery/repairs/",keys:["id","machine_name","repair_date","description","downtime_hours","expense_id"]},
+    suppliers:{url:"/api/v1/suppliers/",keys:["id","name_en","phone","is_active"]},
+    customers:{url:"/api/v1/customers/",keys:["id","name_en","phone","is_active"]},
+    purchases:{url:"/api/v1/purchases/",keys:["id","supplier_name","purchase_date","total","total_paid","amount_due","payment_status"]}
   };
   async function loadCollection(name) {
     const config=collections[name]; if(!config) return [];
@@ -73,7 +76,7 @@
       catch (_) { $("#"+id).textContent="—"; }
     }
   }
-  const numberFields=new Set(["area","planted_area","quantity","quantity_kg","input_weight_kg","bale_weight_kg","bale_count","customer_id","field_id","crop_id","season_id","inventory_item_id","animal_id","feed_item_id","supplier_id","purchase_price","weight_kg","unit_price","reorder_level","agreed_pay","live_weight_kg","carcass_weight_kg","meat_output_kg","byproduct_weight_kg","quantity_kg","unit_price_per_kg","hours","downtime_hours","field_activity_id","expense_id"]);
+  const numberFields=new Set(["area","planted_area","quantity","quantity_kg","input_weight_kg","bale_weight_kg","bale_count","customer_id","field_id","crop_id","season_id","inventory_item_id","animal_id","feed_item_id","supplier_id","purchase_price","weight_kg","unit_price","reorder_level","agreed_pay","item_id","unit_cost","live_weight_kg","carcass_weight_kg","meat_output_kg","byproduct_weight_kg","quantity_kg","unit_price_per_kg","hours","downtime_hours","field_activity_id","expense_id"]);
   const optionalFields=new Set(["location","name_ur","planting_date","expected_harvest_date","inventory_item_id","quantity","birth_date","breed","notes","recorded_date","feed_date","production_date","sale_date","activity_date","harvest_date","source_season_id","processing_date","fuel_date","usage_date","repair_date","purchase_date","byproduct_weight_kg","expense_id","supplier_id"]);
   const serialize=form => {
     const payload={};
@@ -98,6 +101,10 @@
         payload.lines=[{batch_id:payload.batch_id,quantity_kg:payload.quantity_kg,unit_price_per_kg:payload.unit_price_per_kg}];
         delete payload.batch_id; delete payload.quantity_kg; delete payload.unit_price_per_kg;
       }
+      if(form.dataset.endpoint.endsWith("/purchases/")) {
+        payload.lines=[{item_id:payload.item_id,quantity:payload.quantity,unit_cost:payload.unit_cost}];
+        delete payload.item_id; delete payload.quantity; delete payload.unit_cost;
+      }
       await api(form.dataset.endpoint,{method:"POST",body:JSON.stringify(payload)});
       form.reset(); showNotice("Record saved successfully.");
       if(form.dataset.list) await loadCollection(form.dataset.list);
@@ -110,7 +117,7 @@
       try { const data=await api(collections[name].url); $("#"+id).textContent=(data.results||[]).length; } catch(_){}
     }
   }
-  $("#meat-payment-form").addEventListener("submit",async event=>{\n    event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;\n    const button=$("button",form); button.disabled=true;\n    try { delete data.sale_id; await api("/api/v1/meat/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Customer receipt recorded."); await loadCollection("meat-sales"); }\n    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}\n  });\n  $("#weight-form").addEventListener("submit",async event=>{
+  $("#silage-payment-form").addEventListener("submit",async event=>{\n    event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;\n    const button=$("button",form); button.disabled=true;\n    try { delete data.sale_id; await api("/api/v1/silage/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Silage customer receipt recorded."); await loadCollection("sales"); }\n    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}\n  });\n  $("#attendance-form").addEventListener("submit",async event=>{\n    event.preventDefault(); const form=event.currentTarget, data=serialize(form), button=$("button",form); button.disabled=true;\n    try { await api("/api/v1/workforce/attendance/",{method:"POST",body:JSON.stringify(data)}); showNotice("Attendance recorded."); }\n    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}\n  });\n  $("#meat-payment-form").addEventListener("submit",async event=>{\n    event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;\n    const button=$("button",form); button.disabled=true;\n    try { delete data.sale_id; await api("/api/v1/meat/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Customer receipt recorded."); await loadCollection("meat-sales"); }\n    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}\n  });\n  $("#weight-form").addEventListener("submit",async event=>{
     event.preventDefault(); const form=event.currentTarget, data=serialize(form), animalId=data.animal_id;
     const button=$("button",form); button.disabled=true;
     try { delete data.animal_id; await api("/api/v1/livestock/animals/"+animalId+"/weights/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Animal weight saved."); await loadCollection("animals"); }
