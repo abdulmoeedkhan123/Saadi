@@ -1,6 +1,5 @@
 import json
 from unittest.mock import patch
-from datetime import date
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -112,7 +111,7 @@ class RoznamchaScanApiTests(TestCase):
         self.assertEqual(row.amount, 2500)
         self.assertEqual(row.status, OCRDraftRow.Status.NEEDS_REVIEW)
 
-    @__import__("unittest").mock.patch(
+    @patch(
         "roznamcha.api.extract_register_page"
     )
     def test_process_scan_preserves_manual_page_type_override(self, mock_extract):
