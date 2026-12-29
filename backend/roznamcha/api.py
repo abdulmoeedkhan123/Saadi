@@ -366,7 +366,10 @@ def post_draft_row(request, row_id):
     if row.entry_type == OCRDraftRow.EntryType.INCOME and account is None:
         return JsonResponse({"errors": {"account_id": ["Choose the account receiving this income."]}}, status=400)
 
-    paid_amount = Decimal(str(payload.get("paid_amount", "0")))
+    try:
+        paid_amount = Decimal(str(payload.get("paid_amount", "0")))
+    except (InvalidOperation, TypeError, ValueError):
+        return JsonResponse({"errors": {"paid_amount": ["Enter a valid amount."]}}, status=400)
     if not paid_amount.is_finite() or paid_amount < 0 or paid_amount > row.amount:
         return JsonResponse({"errors": {"paid_amount": ["Paid amount must be between zero and the row amount."]}}, status=400)
     if paid_amount and account is None:
@@ -376,6 +379,8 @@ def post_draft_row(request, row_id):
         row = OCRDraftRow.objects.select_for_update().get(pk=row_id)
         if row.posted_at:
             return JsonResponse({"detail": "This row has already been posted."}, status=409)
+        if row.status != OCRDraftRow.Status.ACCEPTED:
+            return JsonResponse({"detail": "Only accepted OCR rows can be posted."}, status=409)
         if row.entry_type == OCRDraftRow.EntryType.EXPENSE:
             category = payload.get("category", Expense.Category.OTHER)
             department = payload.get("department", Expense.Department.GENERAL)
