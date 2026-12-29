@@ -54,8 +54,8 @@ class ConsolidatedFinanceReportTests(TestCase):
         upload = SimpleUploadedFile(
             "roznamcha.csv",
             (
-                "transaction_date,account,entry_type,amount,category,description_en,description_ur,reference\\n"
-                "not-a-date,Missing,inflow,100,sale,Milk,دودھ,REF-1\\n"
+                "transaction_date,account,entry_type,amount,category,description_en,description_ur,reference\n"
+                "not-a-date,Missing,inflow,100,sale,Milk,دودھ,REF-1\n"
             ).encode("utf-8"),
             content_type="text/csv",
         )
