@@ -47,3 +47,31 @@ python manage.py migrate
 ```
 
 For production, configure private object storage and restrict access to uploaded register images. Do not expose scanned registers through public media hosting.
+
+
+## OCR engine update (initial provider adapter)
+
+- Added an OpenAI Responses API vision adapter using image input and strict JSON Schema output.
+- Default model: `gpt-4o-mini`; configurable with `ROZNAMCHA_OCR_MODEL`.
+- Server-side credential: `OPENAI_API_KEY` environment variable only.
+- Added `POST /api/v1/roznamcha/scans/<uuid>/process/` to classify a page and create review-only candidate rows.
+- Automatic classification is stored in `detected_page_type`. A non-unknown `page_type` selected by a manager remains the effective manual override.
+- Reprocessing is blocked after any row has been accepted.
+- Added provider-mocked API tests for page classification, draft extraction, manual override and worker denial.
+
+### Provider limitations
+
+This first provider adapter processes JPG, PNG and WEBP. PDF files can be archived, but the OCR process endpoint currently returns a clear unsupported-format error for PDFs. Processing is synchronous; add a background job queue before large-scale batch processing. The provider must be evaluated on real register pages; model confidence is not a calibrated accuracy guarantee. Human review remains mandatory.
+
+### Codespaces setup
+
+Add `OPENAI_API_KEY` as a Codespaces secret and make it available to the repository Codespace. Never commit the key or paste it into source code. Then run:
+
+```bash
+cd backend
+pip install -r requirements.txt
+python manage.py check
+python manage.py test roznamcha
+```
+
+After checks pass, upload a JPG/PNG page through the scan endpoint and call its `/process/` endpoint. The current project has API/admin foundations but does not yet include a dedicated browser upload/review screen.
