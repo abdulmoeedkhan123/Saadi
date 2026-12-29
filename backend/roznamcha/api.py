@@ -60,6 +60,13 @@ def row_data(row):
         "confidence": str(row.confidence) if row.confidence is not None else None,
         "status": row.status,
         "reviewer_note": row.reviewer_note,
+        "reviewed_by_id": row.reviewed_by_id,
+        "reviewed_at": row.reviewed_at.isoformat() if row.reviewed_at else None,
+        "posted_at": row.posted_at.isoformat() if row.posted_at else None,
+        "posted_expense_id": row.posted_expense_id,
+        "posted_cashbook_entry_id": row.posted_cashbook_entry_id,
+        "status_label_en": row.get_status_display(),
+        "entry_type_label_en": row.get_entry_type_display(),
     }
 
 
@@ -231,7 +238,7 @@ def process_scan(request, scan_id):
     return JsonResponse(scan_data(scan))
 
 
-@require_http_methods(["POST"])
+@require_http_methods(["GET", "POST"])
 def draft_rows(request, scan_id):
     error = denied(request)
     if error:
@@ -239,6 +246,14 @@ def draft_rows(request, scan_id):
     import json
     try:
         scan = RegisterScan.objects.get(pk=scan_id)
+        if request.method == "GET":
+            rows = scan.draft_rows.all()
+            status = request.GET.get("status")
+            if status:
+                if status not in OCRDraftRow.Status.values:
+                    return JsonResponse({"errors": {"status": ["Invalid status."]}}, status=400)
+                rows = rows.filter(status=status)
+            return JsonResponse({"results": [row_data(row) for row in rows]})
         payload = json.loads(request.body or b"{}")
     except (RegisterScan.DoesNotExist, ValueError, UnicodeDecodeError):
         return JsonResponse({"detail": "Scan not found or invalid JSON."}, status=400)
