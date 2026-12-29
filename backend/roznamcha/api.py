@@ -1,12 +1,14 @@
-from django.conf import settings
-from django.core.exceptions import ImproperlyConfigured
+from decimal import Decimal, InvalidOperation
+
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.db import transaction
 from django.http import JsonResponse
+from django.utils.dateparse import parse_date
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from roznamcha.models import OCRDraftRow, RegisterScan
 from roznamcha.ocr_engine import extract_register_page
-
 
 MANAGER_GROUPS = {"Owner", "Manager"}
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -128,6 +130,108 @@ def scan_detail(request, scan_id):
 
 
 @require_http_methods(["POST"])
+def process_scan(request, scan_id):
+    error = denied(request)
+    if error:
+        return error
+    try:
+        scan = RegisterScan.objects.get(pk=scan_id)
+    except (RegisterScan.DoesNotExist, ValueError):
+        return JsonResponse({"detail": "Not found."}, status=404)
+    if scan.status in {RegisterScan.Status.REVIEW, RegisterScan.Status.VERIFIED}:
+        return JsonResponse({"detail": "This scan has already been processed."}, status=409)
+
+    try:
+        extracted = extract_register_page(scan)
+    except ImproperlyConfigured as exc:
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = str(exc)[:2000]
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=503)
+    except ValueError as exc:
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = str(exc)[:2000]
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=422)
+
+    if not isinstance(extracted, dict):
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = "OCR provider returned invalid page data."
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=502)
+
+    page_type = extracted.get("page_type")
+    extracted_rows = extracted.get("rows")
+    if page_type not in RegisterScan.PageType.values or not isinstance(extracted_rows, list):
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = "OCR provider returned invalid page data."
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=502)
+
+    register_date_value = extracted.get("register_date")
+    register_date = parse_date(register_date_value) if register_date_value else None
+    if register_date_value and register_date is None:
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = "OCR provider returned an invalid register date."
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=502)
+
+    draft_rows_to_create = []
+    try:
+        for index, item in enumerate(extracted_rows, start=1):
+            if not isinstance(item, dict):
+                raise ValueError("OCR provider returned an invalid draft row.")
+            entry_type = item.get("entry_type", OCRDraftRow.EntryType.UNKNOWN)
+            if entry_type not in OCRDraftRow.EntryType.values:
+                raise ValueError("OCR provider returned an invalid entry type.")
+            transaction_date_value = item.get("transaction_date")
+            transaction_date = parse_date(transaction_date_value) if transaction_date_value else None
+            if transaction_date_value and transaction_date is None:
+                raise ValueError("OCR provider returned an invalid transaction date.")
+            amount_value = item.get("amount")
+            confidence_value = item.get("confidence")
+            amount = Decimal(str(amount_value)) if amount_value not in (None, "") else None
+            confidence = Decimal(str(confidence_value)) if confidence_value not in (None, "") else None
+            if (
+                amount is not None and amount < 0
+                or confidence is not None and not Decimal("0") <= confidence <= Decimal("1")
+            ):
+                raise ValueError("OCR provider returned an invalid amount or confidence.")
+            draft_rows_to_create.append(OCRDraftRow(
+                scan=scan,
+                row_number=index,
+                transaction_date=transaction_date,
+                entry_type=entry_type,
+                description_ur=item.get("description_ur", ""),
+                description_en=item.get("description_en", ""),
+                amount=amount,
+                raw_text=item.get("raw_text", ""),
+                confidence=confidence,
+            ))
+    except (InvalidOperation, ValueError) as exc:
+        scan.status = RegisterScan.Status.FAILED
+        scan.processing_note = str(exc)[:2000]
+        scan.save(update_fields=["status", "processing_note"])
+        return JsonResponse({"detail": scan.processing_note}, status=502)
+
+    with transaction.atomic():
+        scan.detected_page_type = page_type
+        if scan.page_type == RegisterScan.PageType.UNKNOWN:
+            scan.page_type = page_type
+        scan.register_date = register_date
+        scan.ocr_text = extracted.get("raw_text", "")
+        scan.status = RegisterScan.Status.REVIEW
+        scan.processing_note = ""
+        scan.save(update_fields=[
+            "detected_page_type", "page_type", "register_date", "ocr_text",
+            "status", "processing_note",
+        ])
+        OCRDraftRow.objects.bulk_create(draft_rows_to_create)
+
+    return JsonResponse(scan_data(scan))
+
+
+@require_http_methods(["POST"])
 def draft_rows(request, scan_id):
     error = denied(request)
     if error:
@@ -220,3 +324,118 @@ def review_row(request, row_id):
     row.reviewed_at = timezone.now()
     row.save()
     return JsonResponse(row_data(row))
+
+
+@require_http_methods(["POST"])
+def post_draft_row(request, row_id):
+    """Post a reviewed OCR row into the existing finance ledger exactly once."""
+    error = denied(request)
+    if error:
+        return error
+    import json
+    from core.models import CashbookAccount, CashbookEntry, Expense
+
+    try:
+        row = OCRDraftRow.objects.select_related(
+            "posted_expense", "posted_cashbook_entry"
+        ).get(pk=row_id)
+    except (OCRDraftRow.DoesNotExist, ValueError):
+        return JsonResponse({"detail": "Not found."}, status=404)
+
+    if row.status != OCRDraftRow.Status.ACCEPTED:
+        return JsonResponse({"detail": "Only accepted OCR rows can be posted."}, status=409)
+    if row.posted_at or row.posted_expense_id or row.posted_cashbook_entry_id:
+        return JsonResponse({"detail": "This row has already been posted."}, status=409)
+    if not row.transaction_date or row.amount is None or row.entry_type == OCRDraftRow.EntryType.UNKNOWN:
+        return JsonResponse({"detail": "Date, amount and income/expense type are required."}, status=400)
+
+    try:
+        payload = json.loads(request.body or b"{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"detail": "Invalid JSON."}, status=400)
+    if not isinstance(payload, dict) or set(payload) - {"account_id", "paid_amount", "category", "department", "reference"}:
+        return JsonResponse({"detail": "Unknown posting fields."}, status=400)
+
+    account = None
+    if payload.get("account_id") is not None:
+        try:
+            account = CashbookAccount.objects.get(pk=int(payload["account_id"]), is_active=True)
+        except (CashbookAccount.DoesNotExist, TypeError, ValueError):
+            return JsonResponse({"errors": {"account_id": ["Active cashbook account not found."]}}, status=400)
+
+    if row.entry_type == OCRDraftRow.EntryType.INCOME and account is None:
+        return JsonResponse({"errors": {"account_id": ["Choose the account receiving this income."]}}, status=400)
+
+    try:
+        paid_amount = Decimal(str(payload.get("paid_amount", "0")))
+    except (InvalidOperation, TypeError, ValueError):
+        return JsonResponse({"errors": {"paid_amount": ["Enter a valid amount."]}}, status=400)
+    if not paid_amount.is_finite() or paid_amount < 0 or paid_amount > row.amount:
+        return JsonResponse({"errors": {"paid_amount": ["Paid amount must be between zero and the row amount."]}}, status=400)
+    if paid_amount and account is None:
+        return JsonResponse({"errors": {"account_id": ["Choose a cashbook account for the payment."]}}, status=400)
+
+    with transaction.atomic():
+        row = OCRDraftRow.objects.select_for_update().get(pk=row_id)
+        if row.posted_at:
+            return JsonResponse({"detail": "This row has already been posted."}, status=409)
+        if row.status != OCRDraftRow.Status.ACCEPTED:
+            return JsonResponse({"detail": "Only accepted OCR rows can be posted."}, status=409)
+        if row.entry_type == OCRDraftRow.EntryType.EXPENSE:
+            category = payload.get("category", Expense.Category.OTHER)
+            department = payload.get("department", Expense.Department.GENERAL)
+            expense = Expense(
+                expense_date=row.transaction_date,
+                category=category,
+                department=department,
+                amount=row.amount,
+                reference=payload.get("reference", f"ROZ-{row.pk}"),
+                description=row.description_en or row.description_ur or row.raw_text,
+                created_by=request.user,
+            )
+            try:
+                expense.full_clean()
+            except ValidationError as exc:
+                return JsonResponse({"errors": exc.message_dict}, status=400)
+            expense.save()
+            row.posted_expense = expense
+            if paid_amount:
+                payment = CashbookEntry(
+                    account=account,
+                    entry_type=CashbookEntry.EntryType.OUTFLOW,
+                    amount=paid_amount,
+                    transaction_date=row.transaction_date,
+                    category="expense_payment",
+                    description=row.description_en or row.description_ur,
+                    description_ur=row.description_ur,
+                    reference=payload.get("reference", f"ROZ-{row.pk}"),
+                    expense=expense,
+                    created_by=request.user,
+                )
+                payment.full_clean()
+                payment.save()
+                row.posted_cashbook_entry = payment
+        else:
+            income = CashbookEntry(
+                account=account,
+                entry_type=CashbookEntry.EntryType.INFLOW,
+                amount=row.amount,
+                transaction_date=row.transaction_date,
+                category=payload.get("category", "roznamcha_income"),
+                description=row.description_en or row.description_ur or row.raw_text,
+                description_ur=row.description_ur,
+                reference=payload.get("reference", f"ROZ-{row.pk}"),
+                created_by=request.user,
+            )
+            income.full_clean()
+            income.save()
+            row.posted_cashbook_entry = income
+        row.posted_at = timezone.now()
+        row.save(update_fields=["posted_expense", "posted_cashbook_entry", "posted_at"])
+
+    return JsonResponse({
+        "row_id": str(row.pk),
+        "posted_at": row.posted_at.isoformat(),
+        "expense_id": row.posted_expense_id,
+        "cashbook_entry_id": row.posted_cashbook_entry_id,
+    }, status=201)

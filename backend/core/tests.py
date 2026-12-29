@@ -421,6 +421,56 @@ class RegisterApiTests(TestCase):
                 self.assertEqual(response.status_code, 200)
 
 
+    def test_cashbook_register_search_filters_and_paginates(self):
+        account = self.post_json(
+            "/api/v1/cashbook/accounts/",
+            {"name": "Register cash", "opening_balance": "100"},
+        ).json()
+        for description, amount, category in (
+            ("Maize sale", "250", "sale"),
+            ("Diesel purchase", "75", "fuel"),
+            ("Milk sale", "125", "sale"),
+        ):
+            response = self.post_json(
+                "/api/v1/cashbook/entries/",
+                {
+                    "account_id": account["id"],
+                    "entry_type": "inflow",
+                    "amount": amount,
+                    "category": category,
+                    "description": description,
+                    "reference": "REG-01",
+                },
+            )
+            self.assertEqual(response.status_code, 201)
+
+        response = self.client.get(
+            "/api/v1/cashbook/entries/?search=sale&entry_type=inflow&page=1&page_size=1"
+        )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["pagination"]["total"], 2)
+        self.assertEqual(payload["pagination"]["pages"], 2)
+        self.assertEqual(len(payload["results"]), 1)
+        self.assertIn("sale", payload["results"][0]["description"].lower())
+
+        response = self.client.get(
+            "/api/v1/cashbook/entries/?category=fuel"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["results"]), 1)
+
+        response = self.client.get(
+            "/api/v1/cashbook/entries/?page=0"
+        )
+        self.assertEqual(response.status_code, 400)
+
+        response = self.client.get(
+            "/api/v1/cashbook/entries/?entry_type=invalid"
+        )
+        self.assertEqual(response.status_code, 400)
+
+
 class GoogleSheetsApiTests(TestCase):
     ARCHIVE_HEADERS = [
         "Doc ID",
@@ -625,6 +675,8 @@ class RoznamchaApiTests(TestCase):
             password="test-password",
         )
         self.client.force_login(self.user)
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.user.groups.add(manager_group)
 
     def post_json(self, path, data):
         return self.client.post(
@@ -676,7 +728,7 @@ class RoznamchaApiTests(TestCase):
         response = self.client.get("/api/v1/cashbook/daily-summary/")
         self.assertEqual(response.status_code, 200)
         totals = response.json()["totals"]
-        self.assertEqual(totals["opening_balance"], "1000")
-        self.assertEqual(totals["total_income"], "250")
+        self.assertEqual(totals["opening_balance"], "1000.00")
+        self.assertEqual(totals["total_income"], "250.00")
         self.assertEqual(totals["total_expenses"], "0")
-        self.assertEqual(totals["closing_balance"], "1250")
+        self.assertEqual(totals["closing_balance"], "1250.00")
