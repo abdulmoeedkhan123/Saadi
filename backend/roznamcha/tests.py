@@ -136,3 +136,55 @@ class RoznamchaScanApiTests(TestCase):
         self.client.force_login(worker)
         response = self.client.post("/api/v1/roznamcha/scans/00000000-0000-0000-0000-000000000000/process/")
         self.assertEqual(response.status_code, 403)
+
+
+    def test_accepted_expense_row_posts_to_expense_and_cashbook_once(self):
+        from core.models import CashbookAccount, CashbookEntry, Expense
+
+        account = CashbookAccount.objects.create(name="Main cash")
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        row = OCRDraftRow.objects.create(
+            scan=scan, row_number=1, transaction_date="2026-12-24",
+            entry_type=OCRDraftRow.EntryType.EXPENSE,
+            description_ur="ڈیزل", description_en="Diesel", amount="2500",
+            status=OCRDraftRow.Status.ACCEPTED,
+        )
+        response = self.client.post(
+            f"/api/v1/roznamcha/draft-rows/{row.pk}/post/",
+            data=json.dumps({"account_id": account.pk, "paid_amount": "1000"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        row.refresh_from_db()
+        self.assertIsNotNone(row.posted_at)
+        self.assertEqual(Expense.objects.get(pk=row.posted_expense_id).amount, 2500)
+        self.assertEqual(CashbookEntry.objects.get(pk=row.posted_cashbook_entry_id).amount, 1000)
+
+        duplicate = self.client.post(
+            f"/api/v1/roznamcha/draft-rows/{row.pk}/post/",
+            data=json.dumps({"account_id": account.pk, "paid_amount": "100"}),
+            content_type="application/json",
+        )
+        self.assertEqual(duplicate.status_code, 409)
+
+    def test_unaccepted_row_cannot_be_posted(self):
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        row = OCRDraftRow.objects.create(
+            scan=scan, row_number=1, transaction_date="2026-12-24",
+            entry_type=OCRDraftRow.EntryType.EXPENSE,
+            description_en="Diesel", amount="2500",
+        )
+        response = self.client.post(
+            f"/api/v1/roznamcha/draft-rows/{row.pk}/post/",
+            data=json.dumps({}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 409)
