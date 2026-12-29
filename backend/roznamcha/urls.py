@@ -8,4 +8,5 @@ urlpatterns = [
     path("scans/<uuid:scan_id>/process/", api.process_scan, name="roznamcha-scan-process"),
     path("scans/<uuid:scan_id>/draft-rows/", api.draft_rows, name="roznamcha-draft-row-list"),
     path("draft-rows/<uuid:row_id>/review/", api.review_row, name="roznamcha-draft-row-review"),
+    path("draft-rows/<uuid:row_id>/post/", api.post_draft_row, name="roznamcha-draft-row-post"),
 ]

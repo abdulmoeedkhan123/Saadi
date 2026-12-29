@@ -136,3 +136,105 @@ class RoznamchaScanApiTests(TestCase):
         self.client.force_login(worker)
         response = self.client.post("/api/v1/roznamcha/scans/00000000-0000-0000-0000-000000000000/process/")
         self.assertEqual(response.status_code, 403)
+
+
+    def test_accepted_expense_row_posts_to_expense_and_cashbook_once(self):
+        from core.models import CashbookAccount, CashbookEntry, Expense
+
+        account = CashbookAccount.objects.create(name="Main cash")
+        CashbookEntry.objects.create(
+            account=account,
+            entry_type=CashbookEntry.EntryType.OPENING,
+            amount="5000",
+            category="opening_balance",
+            description="Opening balance",
+        )
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        row = OCRDraftRow.objects.create(
+            scan=scan, row_number=1, transaction_date="2026-12-24",
+            entry_type=OCRDraftRow.EntryType.EXPENSE,
+            description_ur="ڈیزل", description_en="Diesel", amount="2500",
+            status=OCRDraftRow.Status.ACCEPTED,
+        )
+        response = self.client.post(
+            f"/api/v1/roznamcha/draft-rows/{row.pk}/post/",
+            data=json.dumps({"account_id": account.pk, "paid_amount": "1000"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        row.refresh_from_db()
+        self.assertIsNotNone(row.posted_at)
+        expense = Expense.objects.get(pk=row.posted_expense_id)
+        payment = CashbookEntry.objects.get(pk=row.posted_cashbook_entry_id)
+        self.assertEqual(expense.amount, 2500)
+        self.assertEqual(expense.amount_due, 1500)
+        self.assertEqual(payment.amount, 1000)
+        self.assertEqual(payment.expense_id, expense.pk)
+        self.assertEqual(payment.account_id, account.pk)
+        accounts = self.client.get("/api/v1/cashbook/accounts/").json()["results"]
+        account_data = next(item for item in accounts if item["id"] == account.pk)
+        self.assertEqual(account_data["balance"], "4000.00")
+
+        duplicate = self.client.post(
+            f"/api/v1/roznamcha/draft-rows/{row.pk}/post/",
+            data=json.dumps({"account_id": account.pk, "paid_amount": "100"}),
+            content_type="application/json",
+        )
+        self.assertEqual(duplicate.status_code, 409)
+        self.assertEqual(Expense.objects.filter(pk=expense.pk).count(), 1)
+        self.assertEqual(CashbookEntry.objects.filter(expense_id=expense.pk).count(), 1)
+
+    def test_accepted_income_row_posts_to_selected_cashbook_account(self):
+        from core.models import CashbookAccount, CashbookEntry
+
+        receiving_account = CashbookAccount.objects.create(name="Income cash")
+        other_account = CashbookAccount.objects.create(name="Other cash")
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        row = OCRDraftRow.objects.create(
+            scan=scan, row_number=1, transaction_date="2026-12-24",
+            entry_type=OCRDraftRow.EntryType.INCOME,
+            description_ur="دودھ", description_en="Milk", amount="850",
+            status=OCRDraftRow.Status.ACCEPTED,
+        )
+        response = self.client.post(
+            f"/api/v1/roznamcha/draft-rows/{row.pk}/post/",
+            data=json.dumps({"account_id": receiving_account.pk, "category": "milk_sale"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 201)
+        row.refresh_from_db()
+        entry = CashbookEntry.objects.get(pk=row.posted_cashbook_entry_id)
+        self.assertEqual(entry.entry_type, CashbookEntry.EntryType.INFLOW)
+        self.assertEqual(entry.account_id, receiving_account.pk)
+        self.assertEqual(entry.amount, 850)
+        self.assertIsNone(row.posted_expense_id)
+        accounts = self.client.get("/api/v1/cashbook/accounts/").json()["results"]
+        balances = {item["id"]: item["balance"] for item in accounts}
+        self.assertEqual(balances[receiving_account.pk], "850.00")
+        self.assertEqual(balances[other_account.pk], "0")
+
+    def test_unaccepted_row_cannot_be_posted(self):
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        row = OCRDraftRow.objects.create(
+            scan=scan, row_number=1, transaction_date="2026-12-24",
+            entry_type=OCRDraftRow.EntryType.EXPENSE,
+            description_en="Diesel", amount="2500",
+        )
+        response = self.client.post(
+            f"/api/v1/roznamcha/draft-rows/{row.pk}/post/",
+            data=json.dumps({}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 409)
