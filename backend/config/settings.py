@@ -138,3 +138,7 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Urdu Roznamcha OCR provider (server-side secret; never expose to frontend)
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+ROZNAMCHA_OCR_MODEL = os.getenv("ROZNAMCHA_OCR_MODEL", "gpt-4o-mini")
