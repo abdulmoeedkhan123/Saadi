@@ -12,6 +12,8 @@ Class-based views
     2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
 Including another URLconf
     1. Import the include() function: from django.urls import include, path
+from django.conf import settings
+from django.conf.urls.static import static
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
@@ -24,4 +26,8 @@ urlpatterns = [
     path("api/health/", health_check),
     path("api/v1/", include("core.urls")),
     path("api/v1/workforce/", include("workforce.urls")),
+    path("api/v1/roznamcha/", include("roznamcha.urls")),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
