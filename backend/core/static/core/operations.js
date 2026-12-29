@@ -55,7 +55,8 @@
     "machine-repairs":{url:"/api/v1/machinery/repairs/",keys:["id","machine_name","repair_date","description","downtime_hours","expense_id"]},
     suppliers:{url:"/api/v1/suppliers/",keys:["id","name_en","phone","is_active"]},
     customers:{url:"/api/v1/customers/",keys:["id","name_en","phone","is_active"]},
-    purchases:{url:"/api/v1/purchases/",keys:["id","supplier_name","purchase_date","total","total_paid","amount_due","payment_status"]}
+    purchases:{url:"/api/v1/purchases/",keys:["id","supplier_name","purchase_date","total","total_paid","amount_due","payment_status"]},
+    "payroll-periods":{url:"/api/v1/workforce/payroll-periods/",keys:["id","start_date","end_date","pay_date","record_count","paid_count","outstanding_total","is_closed"]}
   };
   async function loadCollection(name) {
     const config=collections[name]; if(!config) return [];
@@ -146,7 +147,31 @@
     try { delete data.sale_id; await api("/api/v1/meat/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Customer receipt recorded."); await loadCollection("meat-sales"); }
     catch(error){showNotice(error.message,true);} finally{button.disabled=false;}
   });
-  $("#weight-form").addEventListener("submit",async event=>{
+  const loadPayrollRecords=async periodId=>{
+    const data=await api("/api/v1/workforce/payroll-periods/"+periodId+"/records/");
+    renderTable("#list-payroll-records",data.results||[],["id","employee_code","employee_name","payable_days","gross_pay","approved_deductions","bonus","net_pay","amount_paid","amount_due","status"]);
+  };
+  $("#payroll-record-form").addEventListener("submit",async event=>{
+    event.preventDefault(); const form=event.currentTarget,data=serialize(form),periodId=data.period_id,button=$("button",form);button.disabled=true;
+    try {delete data.period_id;await api("/api/v1/workforce/payroll-periods/"+periodId+"/records/",{method:"POST",body:JSON.stringify(data)});form.reset();showNotice("Payroll draft created.");await loadCollection("payroll-periods");await loadPayrollRecords(periodId);}
+    catch(error){showNotice(error.message,true);}finally{button.disabled=false;}
+  });
+  $("#payroll-approve-form").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=serialize(form),button=$("button",form);button.disabled=true;
+    try {await api("/api/v1/workforce/payroll-records/"+data.record_id+"/approve/",{method:"POST",body:JSON.stringify({})});showNotice("Payroll record approved.");}
+    catch(error){showNotice(error.message,true);}finally{button.disabled=false;}
+  });
+  $("#payroll-payment-form").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=serialize(form),recordId=data.record_id,button=$("button",form);button.disabled=true;
+    try {delete data.record_id;await api("/api/v1/workforce/payroll-records/"+recordId+"/payments/",{method:"POST",body:JSON.stringify(data)});form.reset();showNotice("Payroll payment posted to cashbook and employee ledger.");await loadCollection("payroll-periods");}
+    catch(error){showNotice(error.message,true);}finally{button.disabled=false;}
+  });
+  $("#payroll-close-form").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=serialize(form),button=$("button",form);button.disabled=true;
+    try {await api("/api/v1/workforce/payroll-periods/"+data.period_id+"/close/",{method:"POST",body:JSON.stringify({})});showNotice("Payroll period closed.");await loadCollection("payroll-periods");}
+    catch(error){showNotice(error.message,true);}finally{button.disabled=false;}
+  });
+    $("#weight-form").addEventListener("submit",async event=>{
     event.preventDefault(); const form=event.currentTarget, data=serialize(form), animalId=data.animal_id;
     const button=$("button",form); button.disabled=true;
     try { delete data.animal_id; await api("/api/v1/livestock/animals/"+animalId+"/weights/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Animal weight saved."); await loadCollection("animals"); }
