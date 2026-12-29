@@ -333,7 +333,7 @@ def cashbook_csv_import_preview(request):
         if entry_type not in {CashbookEntry.EntryType.INFLOW, CashbookEntry.EntryType.OPENING}:
             row_errors.append("Only inflow and opening rows can be imported; outflows must use linked payments.")
         try:
-            amount = Decimal(raw.get("amount", "").strip())
+            amount = Decimal((raw.get("amount") or "").strip())
             if not amount.is_finite() or amount <= 0:
                 raise ValueError
         except Exception:
