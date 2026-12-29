@@ -76,17 +76,17 @@ def scans(request):
     if suffix not in {"jpg", "jpeg", "png", "webp", "pdf"}:
         return JsonResponse({"errors": {"file": ["Unsupported file type."]}}, status=400)
 
+    page_type = request.POST.get("page_type", RegisterScan.PageType.UNKNOWN)
+    if page_type not in RegisterScan.PageType.values:
+        return JsonResponse({"errors": {"page_type": ["Choose unknown, income, expense or mixed."]}}, status=400)
     scan = RegisterScan.objects.create(
         original_file=upload,
         original_filename=upload.name[:255],
-        page_type=request.POST.get("page_type", RegisterScan.PageType.UNKNOWN),
+        page_type=page_type,
         uploaded_by=request.user,
         status=RegisterScan.Status.OCR_PENDING,
         processing_note="OCR provider is not configured yet. Original scan is safely queued for extraction.",
     )
-    if scan.page_type not in RegisterScan.PageType.values:
-        scan.delete()
-        return JsonResponse({"errors": {"page_type": ["Choose unknown, income, expense or mixed."]}}, status=400)
     return JsonResponse(scan_data(scan), status=201)
 
 
