@@ -2,6 +2,7 @@ import json
 from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from core.google_sheets import GoogleSheetsClient
@@ -16,6 +17,8 @@ class RegisterApiTests(TestCase):
             password="test-password",
         )
         self.client.force_login(self.user)
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.user.groups.add(manager_group)
 
     def post_json(self, path, data):
         return self.client.post(
@@ -612,3 +615,68 @@ class GoogleSheetsClientTests(TestCase):
             json={"values": [["DOC-010", "Title"]]},
             timeout=15,
         )
+
+
+class RoznamchaApiTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.user = user_model.objects.create_user(
+            username="roznamcha-manager",
+            password="test-password",
+        )
+        self.client.force_login(self.user)
+
+    def post_json(self, path, data):
+        return self.client.post(
+            path,
+            data=json.dumps(data),
+            content_type="application/json",
+        )
+
+    def test_urdu_cashbook_description_is_saved_and_returned(self):
+        account = self.post_json(
+            "/api/v1/cashbook/accounts/",
+            {"name": "Main Cash", "opening_balance": "1000"},
+        )
+        self.assertEqual(account.status_code, 201)
+
+        response = self.post_json(
+            "/api/v1/cashbook/entries/",
+            {
+                "account_id": account.json()["id"],
+                "entry_type": "inflow",
+                "amount": "250",
+                "category": "milk_sale",
+                "description": "Milk sale",
+                "description_ur": "دودھ کی فروخت",
+            },
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["description_ur"], "دودھ کی فروخت")
+
+    def test_daily_summary_reports_opening_income_expenses_and_closing(self):
+        account = self.post_json(
+            "/api/v1/cashbook/accounts/",
+            {"name": "Roznamcha Cash", "opening_balance": "1000"},
+        )
+        self.assertEqual(account.status_code, 201)
+        account_id = account.json()["id"]
+
+        income = self.post_json(
+            "/api/v1/cashbook/entries/",
+            {
+                "account_id": account_id,
+                "entry_type": "inflow",
+                "amount": "250",
+                "category": "sale",
+            },
+        )
+        self.assertEqual(income.status_code, 201)
+
+        response = self.client.get("/api/v1/cashbook/daily-summary/")
+        self.assertEqual(response.status_code, 200)
+        totals = response.json()["totals"]
+        self.assertEqual(totals["opening_balance"], "1000")
+        self.assertEqual(totals["total_income"], "250")
+        self.assertEqual(totals["total_expenses"], "0")
+        self.assertEqual(totals["closing_balance"], "1250")

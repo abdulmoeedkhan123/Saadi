@@ -52,6 +52,11 @@ urlpatterns = [
         finance_api.cashbook_entries,
         name="cashbook-entry-list",
     ),
+    path(
+        "cashbook/daily-summary/",
+        finance_api.cashbook_daily_summary,
+        name="cashbook-daily-summary",
+    ),
     path("agriculture/fields/", agriculture_api.fields, name="farm-field-list"),
     path("agriculture/crops/", agriculture_api.crops, name="crop-list"),
     path(
