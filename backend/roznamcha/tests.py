@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 from datetime import date
 
 from django.contrib.auth import get_user_model
@@ -78,7 +79,7 @@ class RoznamchaScanApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
 
-    @__import__("unittest").mock.patch(
+    @patch(
         "roznamcha.api.extract_register_page"
     )
     def test_process_scan_classifies_page_and_creates_review_drafts(self, mock_extract):
