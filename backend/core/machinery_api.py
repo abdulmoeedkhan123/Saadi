@@ -255,9 +255,12 @@ def machine_repairs(request):
             expense = Expense.objects.get(pk=expense_id)
         except Expense.DoesNotExist:
             return JsonResponse({"detail": "Expense not found."}, status=404)
+    downtime_hours, error = clean_model_field(MachineRepair, "downtime_hours", data.get("downtime_hours", "0"))
+    if error:
+        return error
     record = MachineRepair(
         machine=machine, repair_date=repair_date, description=data.get("description"),
-        supplier=supplier, expense=expense, downtime_hours=data.get("downtime_hours", "0"),
+        supplier=supplier, expense=expense, downtime_hours=downtime_hours,
         notes=data.get("notes", ""), recorded_by=request.user,
     )
     try:
