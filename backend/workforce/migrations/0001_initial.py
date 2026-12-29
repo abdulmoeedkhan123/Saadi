@@ -109,7 +109,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(model_name="employee", constraint=models.CheckConstraint(condition=models.Q(("agreed_pay__gte", 0)), name="employee_agreed_pay_nonnegative")),
         migrations.AddConstraint(model_name="attendance", constraint=models.UniqueConstraint(fields=("employee", "work_date"), name="one_attendance_record_per_employee_day")),
-        migrations.AddConstraint(model_name="attendance", constraint=models.CheckConstraint(condition=models.Q(("check_in__isnull", True), ("check_out__isnull", True)) | models.Q(("check_out__gte", models.F("check_in"))), name="attendance_checkout_after_checkin")),
+        migrations.AddConstraint(model_name="attendance", constraint=models.CheckConstraint(condition=models.Q(("check_in__isnull", True)) | models.Q(("check_out__isnull", True)) | models.Q(("check_out__gte", models.F("check_in"))), name="attendance_checkout_after_checkin")),
         migrations.AddConstraint(model_name="employeeledgerentry", constraint=models.CheckConstraint(condition=models.Q(("amount__gt", 0)), name="employee_ledger_amount_positive")),
         migrations.AddConstraint(model_name="employeeledgerentry", constraint=models.UniqueConstraint(condition=models.Q(("reversal_of__isnull", False)), fields=("reversal_of",), name="one_reversal_per_employee_ledger_entry")),
         migrations.AddConstraint(model_name="payrollperiod", constraint=models.UniqueConstraint(fields=("start_date", "end_date"), name="unique_workforce_payroll_period")),
