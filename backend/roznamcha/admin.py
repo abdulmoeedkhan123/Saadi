@@ -20,7 +20,7 @@ class RegisterScanAdmin(admin.ModelAdmin):
 
 @admin.register(OCRDraftRow)
 class OCRDraftRowAdmin(admin.ModelAdmin):
-    list_display = ("scan", "row_number", "transaction_date", "entry_type", "amount", "status", "reviewed_by")
+    list_display = ("scan", "row_number", "transaction_date", "entry_type", "amount", "status", "reviewed_by", "posted_at")
     list_filter = ("entry_type", "status")
     search_fields = ("description_ur", "description_en", "raw_text")
-    readonly_fields = ("raw_text", "confidence", "created_at")
+    readonly_fields = ("raw_text", "confidence", "created_at", "posted_expense", "posted_cashbook_entry", "posted_at")
