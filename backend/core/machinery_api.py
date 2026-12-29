@@ -4,7 +4,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 
 from core.api import api_endpoint, read_json, validation_response
-from core.finance_api import parse_id, parse_transaction_date, unknown_fields
+from core.finance_api import clean_model_field, parse_id, parse_transaction_date, unknown_fields
 from core.models import (
     Expense,
     FieldActivity,
