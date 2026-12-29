@@ -1,0 +1,106 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agri360 · Operations</title>
+  <link rel="stylesheet" href="{% static 'core/operations.css' %}">
+</head>
+<body>
+<header class="topbar"><a href="/operations/"><strong>Agri360</strong></a><nav><a href="/roznamcha/">Roznamcha / Finance</a><button id="lang-en" class="active" type="button">English</button><button id="lang-ur" type="button">اردو</button></nav></header>
+<main class="shell">
+  <section class="hero"><p class="eyebrow" data-en="OPERATIONS CONTROL CENTRE" data-ur="آپریشنز کنٹرول سینٹر">OPERATIONS CONTROL CENTRE</p><h1 data-en="Farm operations" data-ur="فارم آپریشنز">Farm operations</h1><p data-en="Manage field work, production, livestock and stock from one workspace." data-ur="کھیتوں کے کام، پیداوار، مویشی اور اسٹاک ایک ہی جگہ سے منظم کریں۔">Manage field work, production, livestock and stock from one workspace.</p></section>
+  <div id="notice" class="notice" role="status" aria-live="polite"></div>
+  <section class="metrics" id="overview-metrics" aria-label="Operational summary">
+    <article class="metric"><span data-en="Active fields" data-ur="فعال کھیت">Active fields</span><strong id="metric-fields">—</strong></article>
+    <article class="metric"><span data-en="Crop seasons" data-ur="فصلوں کے سیزن">Crop seasons</span><strong id="metric-seasons">—</strong></article>
+    <article class="metric"><span data-en="Silage batches" data-ur="سائیلج بیچ">Silage batches</span><strong id="metric-batches">—</strong></article>
+    <article class="metric"><span data-en="Active animals" data-ur="فعال جانور">Active animals</span><strong id="metric-animals">—</strong></article>
+    <article class="metric"><span data-en="Inventory items" data-ur="اسٹاک اشیا">Inventory items</span><strong id="metric-items">—</strong></article>
+  </section>
+  <section class="list-grid" aria-label="Operational alerts"><div><h3 data-en="Low stock alerts" data-ur="کم اسٹاک انتباہات">Low stock alerts</h3><div id="low-stock-alerts" class="hint">Loading…</div></div><div><h3 data-en="Upcoming harvests" data-ur="آنے والی کٹائی">Upcoming harvests</h3><div id="upcoming-harvests" class="hint">Loading…</div></div></section>
+  <nav class="tabs" aria-label="Operations modules">
+    <button class="tab active" data-panel="agriculture" data-en="Agriculture" data-ur="زراعت">Agriculture</button>
+    <button class="tab" data-panel="silage" data-en="Silage" data-ur="سائیلج">Silage</button>
+    <button class="tab" data-panel="livestock" data-en="Livestock" data-ur="لائیوسٹاک">Livestock</button>
+    <button class="tab" data-panel="inventory" data-en="Inventory" data-ur="انوینٹری">Inventory</button>
+    <button class="tab" data-panel="workforce" data-en="Workforce" data-ur="عملہ">Workforce</button>
+    <button class="tab" data-panel="assets" data-en="Machinery & meat" data-ur="مشینری اور گوشت">Machinery & meat</button>
+  </nav>
+
+  <section class="panel active" id="agriculture">
+    <div class="section-head"><div><h2 data-en="Agriculture" data-ur="زراعت">Agriculture</h2><p data-en="Fields, crop master data, seasons, field activities and harvests." data-ur="کھیت، فصلوں کا ڈیٹا، سیزن، زرعی سرگرمیاں اور کٹائی۔">Fields, crop master data, seasons, field activities and harvests.</p></div></div>
+    <div class="forms">
+      <form class="module-form" data-endpoint="/api/v1/agriculture/fields/" data-list="fields"><h3 data-en="Add field" data-ur="کھیت شامل کریں">Add field</h3><label>Field code<input name="code" required maxlength="32"></label><label>Name<input name="name" required maxlength="120"></label><label>Area<input name="area" type="number" min="0.001" step="0.001" required></label><label>Unit<input name="area_unit" value="acre" required></label><label>Location<input name="location"></label><button class="primary">Save field</button></form>
+      <form class="module-form" data-endpoint="/api/v1/agriculture/crops/" data-list="crops"><h3 data-en="Add crop" data-ur="فصل شامل کریں">Add crop</h3><label>English name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><button class="primary">Save crop</button></form>
+      <form class="module-form" data-endpoint="/api/v1/agriculture/seasons/" data-list="seasons"><h3 data-en="Plan crop season" data-ur="فصل کا سیزن بنائیں">Plan crop season</h3><label>Field ID<input name="field_id" type="number" min="1" required></label><label>Crop ID<input name="crop_id" type="number" min="1" required></label><label>Season name<input name="season_name" required></label><label>Planted area<input name="planted_area" type="number" min="0.001" step="0.001" required></label><label>Planting date<input name="planting_date" type="date"></label><label>Expected harvest<input name="expected_harvest_date" type="date"></label><button class="primary">Save season</button></form>
+      <form class="module-form" data-endpoint="/api/v1/agriculture/activities/" data-list="activities"><h3 data-en="Record field activity" data-ur="زرعی سرگرمی درج کریں">Record field activity</h3><label>Season ID<input name="season_id" type="number" min="1" required></label><label>Activity<select name="activity_type"><option value="land_preparation">Land preparation</option><option value="sowing">Sowing</option><option value="irrigation">Irrigation</option><option value="fertilizer">Fertilizer</option><option value="pest_control">Pest control</option><option value="weeding">Weeding</option><option value="other">Other</option></select></label><label>Date<input name="activity_date" type="date"></label><label>Inventory item ID (optional)<input name="inventory_item_id" type="number" min="1"></label><label>Quantity (optional)<input name="quantity" type="number" min="0.001" step="0.001"></label><label>Description<input name="description"></label><button class="primary">Save activity</button></form>
+      <form class="module-form" data-endpoint="/api/v1/agriculture/harvests/" data-list="harvests"><h3 data-en="Record harvest" data-ur="کٹائی درج کریں">Record harvest</h3><label>Season ID<input name="season_id" type="number" min="1" required></label><label>Harvest date<input name="harvest_date" type="date"></label><label>Quantity (kg)<input name="quantity_kg" type="number" min="0.001" step="0.001" required></label><label>Grade<input name="grade"></label><label>Notes<input name="notes"></label><button class="primary">Save harvest</button></form>
+    </div>
+    <div class="list-grid"><div><h3>Fields / کھیت</h3><div id="list-fields" class="table-wrap"></div></div><div><h3>Crop seasons / فصل سیزن</h3><div id="list-seasons" class="table-wrap"></div></div><div><h3>Recent activities / سرگرمیاں</h3><div id="list-activities" class="table-wrap"></div></div><div><h3>Harvests / کٹائی</h3><div id="list-harvests" class="table-wrap"></div></div></div>
+  </section>
+
+  <section class="panel" id="silage">
+    <h2 data-en="Silage production and sales" data-ur="سائیلج پیداوار اور فروخت">Silage production and sales</h2>
+    <div class="forms">
+      <form class="module-form" id="silage-payment-form"><h3>Record customer receipt</h3><label>Sale ID<input name="sale_id" type="number" min="1" required></label><label>Cash account ID<input name="account_id" type="number" min="1" required></label><label>Amount received<input name="amount" type="number" min="0.01" step="0.01" required></label><button class="primary">Record receipt</button></form>
+      <form class="module-form" data-endpoint="/api/v1/silage/batches/" data-list="batches"><h3>Add production batch</h3><label>Batch code<input name="batch_code" required></label><label>Production date<input name="production_date" type="date"></label><label>Source crop season ID<input name="source_season_id" type="number" min="1"></label><label>Input weight (kg)<input name="input_weight_kg" type="number" min="0.001" step="0.001" required></label><label>Bale count<input name="bale_count" type="number" min="1" step="1" required></label><label>Bale weight (kg)<input name="bale_weight_kg" type="number" min="0.001" step="0.001" required></label><label>Notes<input name="notes"></label><button class="primary">Save batch</button></form>
+      <form class="module-form" data-endpoint="/api/v1/silage/sales/" data-list="sales"><h3>Record silage sale</h3><label>Customer ID<input name="customer_id" type="number" min="1" required></label><label>Sale date<input name="sale_date" type="date"></label><label>Batch ID<input name="batch_id" type="number" min="1" required></label><label>Bales sold<input name="bale_count" type="number" min="1" step="1" required></label><label>Price per bale<input name="unit_price" type="number" min="0.01" step="0.01" required></label><label>Notes<input name="notes"></label><button class="primary">Save sale</button></form>
+    </div>
+    <div class="list-grid"><div><h3>Production batches</h3><div id="list-batches" class="table-wrap"></div></div><div><h3>Sales and balances</h3><div id="list-sales" class="table-wrap"></div></div></div>
+  </section>
+
+  <section class="panel" id="livestock">
+    <h2 data-en="Livestock register" data-ur="مویشی رجسٹر">Livestock register</h2>
+    <div class="forms">
+      <form class="module-form" data-endpoint="/api/v1/livestock/animals/" data-list="animals"><h3>Register animal</h3><label>Tag number<input name="tag_number" required></label><label>Species<select name="species"><option value="cattle">Cattle</option><option value="buffalo">Buffalo</option><option value="sheep">Sheep</option><option value="goat">Goat</option></select></label><label>Breed<input name="breed"></label><label>Sex<select name="sex"><option value="unknown">Unknown</option><option value="male">Male</option><option value="female">Female</option></select></label><label>Birth date<input name="birth_date" type="date"></label><label>Supplier ID<input name="supplier_id" type="number" min="1" required></label><label>Purchase date<input name="purchase_date" type="date"></label><label>Purchase price<input name="purchase_price" type="number" min="0" step="0.01" required></label><label>Notes<input name="notes"></label><button class="primary">Save animal</button></form>
+      <form class="module-form" id="weight-form"><h3>Record animal weight</h3><label>Animal ID<input name="animal_id" type="number" min="1" required></label><label>Date<input name="recorded_date" type="date"></label><label>Weight (kg)<input name="weight_kg" type="number" min="0.001" step="0.001" required></label><label>Notes<input name="notes"></label><button class="primary">Save weight</button></form>
+      <form class="module-form" data-endpoint="/api/v1/livestock/feed-events/" data-list="feed"><h3>Record feed issue</h3><label>Animal ID<input name="animal_id" type="number" min="1" required></label><label>Feed inventory item ID<input name="feed_item_id" type="number" min="1" required></label><label>Date<input name="feed_date" type="date"></label><label>Quantity<input name="quantity" type="number" min="0.001" step="0.001" required></label><label>Notes<input name="notes"></label><button class="primary">Save feed event</button></form>
+    </div>
+    <div class="list-grid"><div><h3>Animals</h3><div id="list-animals" class="table-wrap"></div></div><div><h3>Feed history</h3><div id="list-feed" class="table-wrap"></div></div></div>
+  </section>
+
+  <section class="panel" id="inventory">
+    <h2 data-en="Inventory control" data-ur="اسٹاک کنٹرول">Inventory control</h2>
+    <div class="forms">
+      <form class="module-form" data-endpoint="/api/v1/suppliers/" data-list="suppliers"><h3>Add supplier</h3><label>Name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><label>Phone<input name="phone"></label><button class="primary">Save supplier</button></form>
+      <form class="module-form" data-endpoint="/api/v1/customers/" data-list="customers"><h3>Add customer</h3><label>Name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><label>Phone<input name="phone"></label><button class="primary">Save customer</button></form>
+      <form class="module-form" data-endpoint="/api/v1/purchases/" data-list="purchases"><h3>Receive stock from supplier</h3><label>Supplier ID<input name="supplier_id" type="number" min="1" required></label><label>Inventory item ID<input name="item_id" type="number" min="1" required></label><label>Quantity<input name="quantity" type="number" min="0.001" step="0.001" required></label><label>Unit cost<input name="unit_cost" type="number" min="0" step="0.01" required></label><label>Purchase date<input name="purchase_date" type="date"></label><label>Invoice number<input name="invoice_number"></label><button class="primary">Save purchase and receive stock</button></form>
+    </div>
+    <div class="list-grid"><div><h3>Suppliers</h3><div id="list-suppliers" class="table-wrap"></div></div><div><h3>Customers</h3><div id="list-customers" class="table-wrap"></div></div><div><h3>Purchases</h3><div id="list-purchases" class="table-wrap"></div></div></div>
+    <form class="module-form compact" data-endpoint="/api/v1/inventory/items/" data-list="items"><h3>Add inventory item</h3><label>SKU<input name="sku" required></label><label>Name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><label>Category<select name="category"><option value="fertilizer">Fertilizer</option><option value="pesticide">Pesticide</option><option value="diesel">Diesel</option><option value="feed">Feed</option><option value="seed">Seed</option><option value="veterinary">Veterinary</option><option value="other">Other</option></select></label><label>Unit<input name="unit" required placeholder="kg, litre, bag"></label><label>Reorder level<input name="reorder_level" type="number" min="0" step="0.001" value="0"></label><button class="primary">Save item</button></form>
+    <div id="list-items" class="table-wrap"></div>
+    <p class="hint">Stock receipts must be entered through supplier purchases; operational issues are recorded by field activities and feed events. Direct stock adjustments are not exposed in this workspace.</p>
+  </section>
+
+  <section class="panel" id="workforce">
+    <h2 data-en="Workforce" data-ur="عملہ">Workforce</h2>
+    <form class="module-form compact" data-endpoint="/api/v1/workforce/employees/" data-list="employees"><h3>Register employee (manager)</h3><label>Employee code<input name="employee_code" required></label><label>English name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><label>Phone<input name="phone"></label><label>Role<input name="role" required></label><label>Pay type<select name="pay_type"><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="monthly">Monthly</option></select></label><label>Agreed pay<input name="agreed_pay" type="number" min="0" step="0.01" required></label><label>Joining date<input name="joining_date" type="date" required></label><button class="primary">Save employee</button></form>
+    <div id="list-employees" class="table-wrap"></div>
+    <form class="module-form compact" id="attendance-form"><h3>Employee attendance (linked employee account)</h3><label>Action<select name="action"><option value="check_in">Check in</option><option value="check_out">Check out</option></select></label><button class="primary">Submit attendance</button></form>
+    <p class="hint">Employee registration requires Owner or Manager permission. Attendance is self-service and requires the signed-in account to be linked to an employee profile.</p>
+  </section>
+
+  <section class="panel" id="assets">
+    <h2 data-en="Machinery and meat operations" data-ur="مشینری اور گوشت کے آپریشنز">Machinery and meat operations</h2>
+    <h3>Meat processing and sales</h3>
+    <div class="forms">
+      <form class="module-form" data-endpoint="/api/v1/meat/processing-batches/" data-list="meat-batches"><h3>Process animal</h3><label>Batch code<input name="batch_code" required></label><label>Animal ID<input name="animal_id" type="number" min="1" required></label><label>Processing date<input name="processing_date" type="date"></label><label>Live weight (kg)<input name="live_weight_kg" type="number" min="0.001" step="0.001" required></label><label>Carcass weight (kg)<input name="carcass_weight_kg" type="number" min="0.001" step="0.001" required></label><label>Meat output (kg)<input name="meat_output_kg" type="number" min="0.001" step="0.001" required></label><label>Byproduct weight (kg)<input name="byproduct_weight_kg" type="number" min="0" step="0.001" value="0"></label><label>Notes<input name="notes"></label><button class="primary">Save processing batch</button></form>
+      <form class="module-form" data-endpoint="/api/v1/meat/sales/" data-list="meat-sales"><h3>Sell meat</h3><label>Customer ID<input name="customer_id" type="number" min="1" required></label><label>Sale date<input name="sale_date" type="date"></label><label>Processing batch ID<input name="batch_id" type="number" min="1" required></label><label>Quantity (kg)<input name="quantity_kg" type="number" min="0.001" step="0.001" required></label><label>Price per kg<input name="unit_price_per_kg" type="number" min="0.01" step="0.01" required></label><label>Notes<input name="notes"></label><button class="primary">Save meat sale</button></form>
+      <form class="module-form" id="meat-payment-form"><h3>Record customer receipt</h3><label>Meat sale ID<input name="sale_id" type="number" min="1" required></label><label>Cash account ID<input name="account_id" type="number" min="1" required></label><label>Amount received<input name="amount" type="number" min="0.01" step="0.01" required></label><button class="primary">Record receipt</button></form>
+    </div>
+    <div class="list-grid"><div><h3>Processing batches</h3><div id="list-meat-batches" class="table-wrap"></div></div><div><h3>Meat sales and balances</h3><div id="list-meat-sales" class="table-wrap"></div></div></div>
+    <h3>Machinery register and maintenance</h3>
+    <div class="forms">
+      <form class="module-form" data-endpoint="/api/v1/machinery/" data-list="machines"><h3>Register machine</h3><label>Asset code<input name="asset_code" required></label><label>Name<input name="name" required></label><label>Type<select name="machine_type"><option value="tractor">Tractor</option><option value="harvester">Harvester</option><option value="loader">Loader</option><option value="truck">Truck</option><option value="other">Other</option></select></label><label>Make/model<input name="make_model"></label><label>Purchase date<input name="purchase_date" type="date"></label><label>Notes<input name="notes"></label><button class="primary">Save machine</button></form>
+      <form class="module-form" data-endpoint="/api/v1/machinery/usage/" data-list="machine-usage"><h3>Record machine usage</h3><label>Machine ID<input name="machine_id" type="number" min="1" required></label><label>Date<input name="usage_date" type="date"></label><label>Hours<input name="hours" type="number" min="0.01" step="0.01" required></label><label>Operator<input name="operator"></label><label>Activity<input name="activity"></label><label>Field activity ID<input name="field_activity_id" type="number" min="1"></label><button class="primary">Save usage</button></form>
+      <form class="module-form" data-endpoint="/api/v1/machinery/fuel/" data-list="machine-fuel"><h3>Record diesel usage</h3><label>Machine ID<input name="machine_id" type="number" min="1" required></label><label>Diesel inventory item ID<input name="inventory_item_id" type="number" min="1" required></label><label>Date<input name="fuel_date" type="date"></label><label>Quantity<input name="quantity" type="number" min="0.001" step="0.001" required></label><label>Expense ID (optional)<input name="expense_id" type="number" min="1"></label><button class="primary">Save fuel log</button></form>
+      <form class="module-form" data-endpoint="/api/v1/machinery/repairs/" data-list="machine-repairs"><h3>Record repair</h3><label>Machine ID<input name="machine_id" type="number" min="1" required></label><label>Date<input name="repair_date" type="date"></label><label>Description<input name="description" required></label><label>Supplier ID<input name="supplier_id" type="number" min="1"></label><label>Expense ID<input name="expense_id" type="number" min="1"></label><label>Downtime hours<input name="downtime_hours" type="number" min="0" step="0.01" value="0"></label><button class="primary">Save repair</button></form>
+    </div>
+    <div class="list-grid"><div><h3>Machines</h3><div id="list-machines" class="table-wrap"></div></div><div><h3>Usage history</h3><div id="list-machine-usage" class="table-wrap"></div></div><div><h3>Fuel logs</h3><div id="list-machine-fuel" class="table-wrap"></div></div><div><h3>Repairs</h3><div id="list-machine-repairs" class="table-wrap"></div></div></div>
+  </section>
+  <footer><a href="/roznamcha/">Open Roznamcha finance workspace</a> · Agri360</footer>
+</main>
+<script src="{% static 'core/operations.js' %}" defer></script>
+</body></html>

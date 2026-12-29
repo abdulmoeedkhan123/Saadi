@@ -97,3 +97,18 @@ Managers can review up to 200 rows in one request with
 `status` (`accepted` or `rejected`). Accepted rows still require the
 separate posting action; OCR never posts automatically. Review responses
 include reviewer/posting audit fields and English/Urdu status labels.
+
+
+### Bilingual Roznamcha workspace
+
+Managers can open the first browser-based finance workspace at
+`/roznamcha/`. It provides English/Urdu display switching and responsive
+sections for the daily cashbook, customer receivables, supplier ledger,
+financial summary, and OCR scan review. The page uses the existing authenticated
+Django session and finance APIs; it does not introduce a second source of
+financial balances.
+
+The workspace currently supports cashbook viewing/search, CSV export,
+receivables/payables viewing, financial summary export, scan upload and OCR
+draft review. Transaction entry/edit forms, persisted spreadsheet import
+batches, and the detailed report filters remain follow-up implementation work.

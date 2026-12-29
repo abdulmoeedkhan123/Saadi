@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agri360 · Roznamcha</title>
+  <link rel="stylesheet" href="{% static 'roznamcha/workspace.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <div><strong>Agri360</strong><span> / Roznamcha</span></div>
+  <div class="language"><button id="lang-en" class="active" type="button">English</button><button id="lang-ur" type="button">اردو</button></div>
+</header>
+<main class="shell">
+  <section class="intro"><div><p class="eyebrow" data-en="FINANCE WORKSPACE" data-ur="مالیاتی ورک اسپیس">FINANCE WORKSPACE</p><h1 data-en="Daily register" data-ur="روزنامچہ">Daily register</h1><p data-en="Review daily cash movements, customer balances and supplier payments." data-ur="روزانہ نقد لین دین، گاہکوں کے بقایاجات اور سپلائر ادائیگیاں دیکھیں۔">Review daily cash movements, customer balances and supplier payments.</p></div></section>
+  <nav class="tabs" aria-label="Finance sections">
+    <button class="tab active" data-panel="register" data-en="Daily register" data-ur="روزنامچہ">Daily register</button>
+    <button class="tab" data-panel="receivables" data-en="Receivables" data-ur="وصولیاں">Receivables</button>
+    <button class="tab" data-panel="suppliers" data-en="Supplier ledger" data-ur="سپلائر کھاتہ">Supplier ledger</button>
+    <button class="tab" data-panel="reports" data-en="Reports" data-ur="رپورٹس">Reports</button>
+    <button class="tab" data-panel="review" data-en="OCR review" data-ur="او سی آر جائزہ">OCR review</button>
+  </nav>
+  <div id="notice" class="notice" role="status"></div>
+  <section id="register" class="panel active">
+    <div class="panel-head"><div><h2 data-en="Transactions" data-ur="لین دین">Transactions</h2><p data-en="Search the posted cashbook." data-ur="درج شدہ کیش بک تلاش کریں۔">Search the posted cashbook.</p></div><button class="secondary" id="export-csv" data-en="Export CSV" data-ur="سی ایس وی برآمد">Export CSV</button></div>
+    <details class="entry-panel" open><summary data-en="Add transaction" data-ur="نیا لین دین درج کریں">Add transaction</summary>
+      <form id="transaction-entry" class="entry-form">
+        <label><span data-en="Type" data-ur="قسم">Type</span><select name="kind" id="entry-kind"><option value="income">Cash income / نقد آمدن</option><option value="expense">Expense / اخراجات</option></select></label>
+        <label><span data-en="Date" data-ur="تاریخ">Date</span><input name="date" id="entry-date" type="date" required></label>
+        <label><span data-en="Cash account" data-ur="کیش اکاؤنٹ">Cash account</span><select name="account_id" id="entry-account" required></select></label>
+        <label><span data-en="Amount (PKR)" data-ur="رقم (روپے)">Amount (PKR)</span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+        <label><span data-en="Category" data-ur="زمرہ">Category</span><select name="category" id="entry-category"><option value="sales">Sales / فروخت</option><option value="other">Other / دیگر</option><option value="labor">Labor / مزدوری</option><option value="fuel">Fuel / ایندھن</option><option value="maintenance">Maintenance / مرمت</option><option value="utilities">Utilities / یوٹیلٹیز</option><option value="transport">Transport / ٹرانسپورٹ</option><option value="admin">Administration / انتظامی</option><option value="veterinary">Veterinary / ویٹرنری</option></select></label>
+        <label><span data-en="Department" data-ur="شعبہ">Department</span><select name="department"><option value="general">General / عمومی</option><option value="agriculture">Agriculture / زراعت</option><option value="silage">Silage / سائیلج</option><option value="livestock">Livestock / لائیوسٹاک</option><option value="meat">Meat / گوشت</option><option value="machinery">Machinery / مشینری</option></select></label>
+        <label><span data-en="Amount paid now (expense only)" data-ur="ابھی ادا شدہ رقم (صرف اخراجات)">Amount paid now (expense only)</span><input name="paid_now" type="number" min="0" step="0.01" value="0"></label>
+        <label class="wide"><span data-en="Description" data-ur="تفصیل">Description</span><input name="description" maxlength="2000" required></label>
+        <label><span data-en="Urdu description" data-ur="اردو تفصیل">Urdu description</span><input name="description_ur" maxlength="2000"></label>
+        <label><span data-en="Reference" data-ur="حوالہ">Reference</span><input name="reference" maxlength="100"></label>
+        <button class="primary" type="submit" data-en="Save transaction" data-ur="لین دین محفوظ کریں">Save transaction</button>
+      </form><p class="form-hint" data-en="Expenses are recorded as liabilities first; only the amount actually paid reduces cash. Income entered here is cash received, not credit sales." data-ur="اخراجات پہلے واجب الادا درج ہوتے ہیں؛ صرف ادا شدہ رقم نقد کم کرتی ہے۔ یہاں آمدن وصول شدہ نقد ہے، ادھار فروخت نہیں۔">Expenses are recorded as liabilities first; only the amount actually paid reduces cash. Income entered here is cash received, not credit sales.</p>
+    </details>
+    <div class="filters"><input id="register-search" placeholder="Search description, category or reference"><input id="from-date" type="date" aria-label="From date"><input id="to-date" type="date" aria-label="To date"><button id="search-register" class="primary" data-en="Search" data-ur="تلاش">Search</button></div>
+    <div id="register-table" class="table-wrap"></div><div id="register-pages" class="pager"></div>
+  </section>
+  <section id="receivables" class="panel"><div class="panel-head"><div><h2 data-en="Customer receivables" data-ur="گاہکوں سے وصولیاں">Customer receivables</h2><p data-en="Outstanding customer sales and recorded receipts." data-ur="گاہکوں کی بقایا فروخت اور وصول شدہ رقوم۔">Outstanding customer sales and recorded receipts.</p></div></div><div id="receivables-table" class="table-wrap"></div></section>
+  <section id="suppliers" class="panel"><div class="panel-head"><div><h2 data-en="Supplier payables" data-ur="سپلائر واجبات">Supplier payables</h2><p data-en="Purchases, supplier expenses and animal purchases." data-ur="خریداری، سپلائر اخراجات اور جانوروں کی خریداری۔">Purchases, supplier expenses and animal purchases.</p></div></div><div id="suppliers-table" class="table-wrap"></div></section>
+  <section id="reports" class="panel"><div class="panel-head"><div><h2 data-en="Financial summary" data-ur="مالیاتی خلاصہ">Financial summary</h2><p data-en="Cash movement and outstanding balances." data-ur="نقد لین دین اور بقایا رقوم۔">Cash movement and outstanding balances.</p></div><button id="report-csv" class="secondary" data-en="Download CSV" data-ur="سی ایس وی ڈاؤن لوڈ">Download CSV</button></div><div class="filters"><input id="report-from" type="date" aria-label="Report from date"><input id="report-to" type="date" aria-label="Report to date"><select id="report-account"><option value="">All cash accounts</option></select><button id="filter-report" class="primary" data-en="Apply filters" data-ur="فلٹر لگائیں">Apply filters</button></div><div id="report-cards" class="metrics"></div></section>
+  <section id="review" class="panel"><div class="panel-head"><div><h2 data-en="Register scan review" data-ur="رجسٹر اسکین کا جائزہ">Register scan review</h2><p data-en="Upload a scan, then inspect OCR drafts before posting." data-ur="اسکین اپ لوڈ کریں اور اندراج سے پہلے او سی آر مسودات دیکھیں۔">Upload a scan, then inspect OCR drafts before posting.</p></div></div><form id="scan-upload" class="upload"><input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required><select name="page_type"><option value="unknown">Unknown / نامعلوم</option><option value="income">Income / آمدن</option><option value="expense">Expense / اخراجات</option><option value="mixed">Mixed / مخلوط</option></select><button class="primary" type="submit" data-en="Upload scan" data-ur="اسکین اپ لوڈ">Upload scan</button></form><div id="scan-list"></div><div id="draft-review"></div></section>
+  <footer>Agri360 · <span data-en="Financial records are read from the existing ledgers. OCR drafts are never posted automatically." data-ur="مالی ریکارڈ موجودہ کھاتوں سے لیا جاتا ہے۔ او سی آر مسودات خودکار طور پر درج نہیں ہوتے۔">Financial records are read from the existing ledgers. OCR drafts are never posted automatically.</span></footer>
+</main>
+<script src="{% static 'roznamcha/workspace.js' %}" defer></script>
+</body></html>
