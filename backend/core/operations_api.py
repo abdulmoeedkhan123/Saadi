@@ -32,6 +32,12 @@ def operations_summary(request):
 
     from_date = request.GET.get("from_date")
     to_date = request.GET.get("to_date")
+    if from_date and parse_date(from_date) is None:
+        return JsonResponse({"errors": {"from_date": ["Enter a valid ISO date."]}}, status=400)
+    if to_date and parse_date(to_date) is None:
+        return JsonResponse({"errors": {"to_date": ["Enter a valid ISO date."]}}, status=400)
+    if from_date and to_date and from_date > to_date:
+        return JsonResponse({"errors": {"date_range": ["from_date cannot be after to_date."]}}, status=400)
     if from_date:
         harvests = harvests.filter(harvest_date__gte=from_date)
         batches = batches.filter(production_date__gte=from_date)
