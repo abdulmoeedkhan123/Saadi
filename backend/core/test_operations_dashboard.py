@@ -32,14 +32,15 @@ class OperationsDashboardTests(TestCase):
         )
         self.client.force_login(user)
         response = self.client.get(reverse("operations-dashboard"))
-        for endpoint in (
-            "/api/v1/agriculture/fields/",
-            "/api/v1/agriculture/seasons/",
-            "/api/v1/silage/batches/",
-            "/api/v1/silage/sales/",
-            "/api/v1/livestock/animals/",
-            "/api/v1/livestock/feed-events/",
-            "/api/v1/inventory/items/",
-            "/api/v1/workforce/employees/",
+        for module_id in (
+            'id="agriculture"',
+            'id="silage"',
+            'id="livestock"',
+            'id="inventory"',
+            'id="workforce"',
+            'id="assets"',
+            'id="weight-form"',
+            'id="attendance-form"',
         ):
-            self.assertContains(response, endpoint)
+            self.assertContains(response, module_id)
+        self.assertContains(response, "core/operations.js")
