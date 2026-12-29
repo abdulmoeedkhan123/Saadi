@@ -61,6 +61,12 @@
 
   <section class="panel" id="inventory">
     <h2 data-en="Inventory control" data-ur="اسٹاک کنٹرول">Inventory control</h2>
+    <div class="forms">
+      <form class="module-form" data-endpoint="/api/v1/suppliers/" data-list="suppliers"><h3>Add supplier</h3><label>Name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><label>Phone<input name="phone"></label><button class="primary">Save supplier</button></form>
+      <form class="module-form" data-endpoint="/api/v1/customers/" data-list="customers"><h3>Add customer</h3><label>Name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><label>Phone<input name="phone"></label><button class="primary">Save customer</button></form>
+      <form class="module-form" data-endpoint="/api/v1/purchases/" data-list="purchases"><h3>Receive stock from supplier</h3><label>Supplier ID<input name="supplier_id" type="number" min="1" required></label><label>Inventory item ID<input name="item_id" type="number" min="1" required></label><label>Quantity<input name="quantity" type="number" min="0.001" step="0.001" required></label><label>Unit cost<input name="unit_cost" type="number" min="0" step="0.01" required></label><label>Purchase date<input name="purchase_date" type="date"></label><label>Invoice number<input name="invoice_number"></label><button class="primary">Save purchase and receive stock</button></form>
+    </div>
+    <div class="list-grid"><div><h3>Suppliers</h3><div id="list-suppliers" class="table-wrap"></div></div><div><h3>Customers</h3><div id="list-customers" class="table-wrap"></div></div><div><h3>Purchases</h3><div id="list-purchases" class="table-wrap"></div></div></div>
     <form class="module-form compact" data-endpoint="/api/v1/inventory/items/" data-list="items"><h3>Add inventory item</h3><label>SKU<input name="sku" required></label><label>Name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><label>Category<select name="category"><option value="fertilizer">Fertilizer</option><option value="pesticide">Pesticide</option><option value="diesel">Diesel</option><option value="feed">Feed</option><option value="seed">Seed</option><option value="veterinary">Veterinary</option><option value="other">Other</option></select></label><label>Unit<input name="unit" required placeholder="kg, litre, bag"></label><label>Reorder level<input name="reorder_level" type="number" min="0" step="0.001" value="0"></label><button class="primary">Save item</button></form>
     <div id="list-items" class="table-wrap"></div>
     <p class="hint">Stock receipts must be entered through supplier purchases; operational issues are recorded by field activities and feed events. Direct stock adjustments are not exposed in this workspace.</p>
@@ -70,7 +76,8 @@
     <h2 data-en="Workforce" data-ur="عملہ">Workforce</h2>
     <form class="module-form compact" data-endpoint="/api/v1/workforce/employees/" data-list="employees"><h3>Register employee (manager)</h3><label>Employee code<input name="employee_code" required></label><label>English name<input name="name_en" required></label><label>Urdu name<input name="name_ur"></label><label>Phone<input name="phone"></label><label>Role<input name="role" required></label><label>Pay type<select name="pay_type"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="contract">Contract</option></select></label><label>Agreed pay<input name="agreed_pay" type="number" min="0" step="0.01" required></label><label>Joining date<input name="joining_date" type="date" required></label><button class="primary">Save employee</button></form>
     <div id="list-employees" class="table-wrap"></div>
-    <p class="hint">Employee registration requires Owner or Manager permission. Attendance check-in/out remains employee self-service through the workforce API.</p>
+    <form class="module-form compact" id="attendance-form"><h3>Employee attendance (linked employee account)</h3><label>Action<select name="action"><option value="check_in">Check in</option><option value="check_out">Check out</option></select></label><button class="primary">Submit attendance</button></form>
+    <p class="hint">Employee registration requires Owner or Manager permission. Attendance is self-service and requires the signed-in account to be linked to an employee profile.</p>
   </section>
 
   <section class="panel" id="assets">
