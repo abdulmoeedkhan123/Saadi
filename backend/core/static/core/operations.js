@@ -56,7 +56,8 @@
     suppliers:{url:"/api/v1/suppliers/",keys:["id","name_en","phone","is_active"]},
     customers:{url:"/api/v1/customers/",keys:["id","name_en","phone","is_active"]},
     purchases:{url:"/api/v1/purchases/",keys:["id","supplier_name","purchase_date","total","total_paid","amount_due","payment_status"]},
-    "payroll-periods":{url:"/api/v1/workforce/payroll-periods/",keys:["id","start_date","end_date","pay_date","record_count","paid_count","outstanding_total","is_closed"]}
+    "payroll-periods":{url:"/api/v1/workforce/payroll-periods/",keys:["id","start_date","end_date","pay_date","record_count","paid_count","outstanding_total","is_closed"]},
+    attendance:{url:"/api/v1/workforce/attendance/",keys:["id","employee_code","work_date","status","check_in","check_out","worker_confirmed","manager_note"]}
   };
   async function loadCollection(name) {
     const config=collections[name]; if(!config) return [];
