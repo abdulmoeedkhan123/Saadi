@@ -7,10 +7,12 @@ from core import finance_reports
 from core import livestock_api
 from core import meat_api
 from core import machinery_api
+from core import operations_api
 from core import silage_api
 from core import sheet_api
 
 urlpatterns = [
+    path("operations/summary/", operations_api.operations_summary, name="operations-summary"),
     path("suppliers/", api.suppliers, name="supplier-list"),
     path("suppliers/<int:pk>/", api.supplier_detail, name="supplier-detail"),
     path("customers/", api.customers, name="customer-list"),
