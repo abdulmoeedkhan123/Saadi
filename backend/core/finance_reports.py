@@ -321,14 +321,15 @@ def cashbook_csv_import_preview(request):
     errors = []
     for line_number, raw in enumerate(reader, start=2):
         row_errors = []
-        date_value = raw.get("transaction_date", "").strip()
+        value = lambda key: (raw.get(key) or "").strip()
+        date_value = value("transaction_date")
         parsed_date = parse_date(date_value) if date_value else None
         if parsed_date is None:
             row_errors.append("transaction_date must use YYYY-MM-DD.")
-        account = accounts.get(raw.get("account", "").strip())
+        account = accounts.get(value("account"))
         if account is None:
             row_errors.append("Unknown or inactive cashbook account.")
-        entry_type = raw.get("entry_type", "").strip()
+        entry_type = value("entry_type")
         if entry_type not in {CashbookEntry.EntryType.INFLOW, CashbookEntry.EntryType.OPENING}:
             row_errors.append("Only inflow and opening rows can be imported; outflows must use linked payments.")
         try:
@@ -338,11 +339,11 @@ def cashbook_csv_import_preview(request):
         except Exception:
             amount = None
             row_errors.append("amount must be a positive decimal.")
-        if entry_type == CashbookEntry.EntryType.INFLOW and not raw.get("category", "").strip():
+        if entry_type == CashbookEntry.EntryType.INFLOW and not value("category"):
             row_errors.append("category is required for inflows.")
         fingerprint = (
             date_value, account.pk if account else None, entry_type,
-            str(amount) if amount is not None else "", raw.get("reference", "").strip(),
+            str(amount) if amount is not None else "", value("reference"),
         )
         if fingerprint in seen:
             row_errors.append("Duplicate row within this file.")
@@ -361,8 +362,8 @@ def cashbook_csv_import_preview(request):
             "entry_type": entry_type,
             "amount": str(amount) if amount is not None else None,
             "category": raw.get("category", "").strip(),
-            "description_en": raw.get("description_en", "").strip(),
-            "description_ur": raw.get("description_ur", "").strip(),
+            "description_en": value("description_en"),
+            "description_ur": value("description_ur"),
             "reference": raw.get("reference", "").strip(),
             "valid": not row_errors,
             "errors": row_errors,
