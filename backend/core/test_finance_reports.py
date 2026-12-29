@@ -1,4 +1,5 @@
 import json
+from django.core.files.uploadedfile import SimpleUploadedFile
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -48,3 +49,21 @@ class ConsolidatedFinanceReportTests(TestCase):
             "/api/v1/finance/report/",
         ):
             self.assertEqual(self.client.get(path).status_code, 403)
+
+    def test_csv_import_is_preview_only_and_rejects_bad_rows(self):
+        upload = SimpleUploadedFile(
+            "roznamcha.csv",
+            (
+                "transaction_date,account,entry_type,amount,category,description_en,description_ur,reference\\n"
+                "not-a-date,Missing,inflow,100,sale,Milk,دودھ,REF-1\\n"
+            ).encode("utf-8"),
+            content_type="text/csv",
+        )
+        response = self.client.post(
+            "/api/v1/finance/cashbook/import-preview/",
+            {"file": upload},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "preview_only")
+        self.assertFalse(response.json()["results"][0]["valid"])
+        self.assertEqual(response.json()["posted"], False)
