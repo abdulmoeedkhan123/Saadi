@@ -32,3 +32,16 @@ class RoznamchaWorkspaceViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Daily register")
         self.assertContains(response, "اردو")
+
+    def test_workspace_exposes_manual_transaction_entry_fields(self):
+        manager = get_user_model().objects.create_user(
+            username="workspace-entry-manager", password="test"
+        )
+        group, _ = Group.objects.get_or_create(name="Manager")
+        manager.groups.add(group)
+        self.client.force_login(manager)
+        response = self.client.get(reverse("roznamcha-workspace"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="transaction-entry"')
+        self.assertContains(response, 'name="paid_now"')
+        self.assertContains(response, "ادھار فروخت نہیں")
