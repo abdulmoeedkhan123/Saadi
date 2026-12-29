@@ -11,6 +11,7 @@ from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from core.api import api_endpoint
 from core.models import (
@@ -321,7 +322,7 @@ def cashbook_csv_import_preview(request):
     for line_number, raw in enumerate(reader, start=2):
         row_errors = []
         date_value = raw.get("transaction_date", "").strip()
-        parsed_date = timezone.datetime.strptime(date_value, "%Y-%m-%d").date() if date_value else None
+        parsed_date = parse_date(date_value) if date_value else None
         if parsed_date is None:
             row_errors.append("transaction_date must use YYYY-MM-DD.")
         account = accounts.get(raw.get("account", "").strip())
