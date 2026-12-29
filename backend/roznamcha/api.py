@@ -1,8 +1,11 @@
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from roznamcha.models import OCRDraftRow, RegisterScan
+from roznamcha.ocr_engine import extract_register_page
 
 
 MANAGER_GROUPS = {"Owner", "Manager"}
