@@ -737,9 +737,45 @@ def cashbook_entries(request):
                 if error:
                     return error
                 entries = entries.filter(**{field_name: parsed})
-        return JsonResponse(
-            {"results": [cashbook_entry_data(entry) for entry in entries]},
-        )
+        entry_type = request.GET.get("entry_type")
+        if entry_type:
+            if entry_type not in CashbookEntry.EntryType.values:
+                return JsonResponse({"errors": {"entry_type": ["Invalid entry type."]}}, status=400)
+            entries = entries.filter(entry_type=entry_type)
+        category = request.GET.get("category")
+        if category:
+            entries = entries.filter(category__iexact=category.strip())
+        search = request.GET.get("search", "").strip()
+        if search:
+            from django.db.models import Q
+            entries = entries.filter(
+                Q(description__icontains=search)
+                | Q(description_ur__icontains=search)
+                | Q(reference__icontains=search)
+                | Q(category__icontains=search)
+                | Q(purchase__supplier__name_en__icontains=search)
+                | Q(expense__supplier__name_en__icontains=search)
+            )
+        entries = entries.order_by("-transaction_date", "-id")
+        try:
+            page = int(request.GET.get("page", "1"))
+            page_size = int(request.GET.get("page_size", "50"))
+        except (TypeError, ValueError):
+            return JsonResponse({"detail": "page and page_size must be integers."}, status=400)
+        if page < 1 or not 1 <= page_size <= 200:
+            return JsonResponse({"detail": "page must be positive and page_size must be between 1 and 200."}, status=400)
+        total = entries.count()
+        start = (page - 1) * page_size
+        results = [cashbook_entry_data(entry) for entry in entries[start:start + page_size]]
+        return JsonResponse({
+            "results": results,
+            "pagination": {
+                "page": page,
+                "page_size": page_size,
+                "total": total,
+                "pages": (total + page_size - 1) // page_size,
+            },
+        })
 
     data, error = read_json(request)
     if error:
