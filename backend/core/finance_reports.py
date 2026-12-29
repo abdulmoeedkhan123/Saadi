@@ -4,6 +4,7 @@ Balances are derived from the existing sales, purchase, expense and cashbook
 ledgers. This module deliberately does not create shadow accounting balances.
 """
 import csv
+import io
 from decimal import Decimal
 
 from django.conf import settings
@@ -249,3 +250,132 @@ def financial_report(request):
             writer.writerow([key, data[key], settings.CURRENCY_CODE])
         return response
     return JsonResponse(data)
+
+
+
+@api_endpoint("GET")
+def cashbook_csv_export(request):
+    denied = finance_manager_error(request)
+    if denied:
+        return denied
+    start, end, error = _date_range(request)
+    if error:
+        return error
+    entries = CashbookEntry.objects.select_related("account").all()
+    entries = _apply_dates(entries, "transaction_date", start, end)
+    account_id = request.GET.get("account_id")
+    if account_id:
+        try:
+            account_id = int(account_id)
+            if account_id < 1:
+                raise ValueError
+        except (TypeError, ValueError):
+            return JsonResponse({"errors": {"account_id": ["Use a positive integer."]}}, status=400)
+        entries = entries.filter(account_id=account_id)
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="agri360-roznamcha.csv"'
+    response.write("\\ufeff")
+    writer = csv.writer(response)
+    writer.writerow([
+        "transaction_date", "account", "entry_type", "amount", "category",
+        "description_en", "description_ur", "reference",
+    ])
+    for entry in entries.order_by("transaction_date", "id"):
+        writer.writerow([
+            entry.transaction_date.isoformat(), entry.account.name,
+            entry.entry_type, entry.amount, entry.category,
+            entry.description, entry.description_ur, entry.reference,
+        ])
+    return response
+
+
+@api_endpoint("POST")
+def cashbook_csv_import_preview(request):
+    denied = finance_manager_error(request)
+    if denied:
+        return denied
+    upload = request.FILES.get("file")
+    if upload is None:
+        return JsonResponse({"errors": {"file": ["Upload a CSV file."]}}, status=400)
+    if upload.size > 5 * 1024 * 1024:
+        return JsonResponse({"errors": {"file": ["Maximum CSV size is 5 MB."]}}, status=400)
+    try:
+        text = upload.read().decode("utf-8-sig")
+        reader = csv.DictReader(io.StringIO(text))
+    except (UnicodeDecodeError, csv.Error):
+        return JsonResponse({"errors": {"file": ["CSV must be UTF-8 encoded."]}}, status=400)
+    required = {
+        "transaction_date", "account", "entry_type", "amount", "category",
+        "description_en", "description_ur", "reference",
+    }
+    if not reader.fieldnames or not required.issubset(set(reader.fieldnames)):
+        return JsonResponse({
+            "errors": {"columns": [f"Required columns: {', '.join(sorted(required))}."]}
+        }, status=400)
+
+    from core.models import CashbookAccount
+    accounts = {account.name: account for account in CashbookAccount.objects.filter(is_active=True)}
+    seen = set()
+    results = []
+    errors = []
+    for line_number, raw in enumerate(reader, start=2):
+        row_errors = []
+        date_value = raw.get("transaction_date", "").strip()
+        parsed_date = timezone.datetime.strptime(date_value, "%Y-%m-%d").date() if date_value else None
+        if parsed_date is None:
+            row_errors.append("transaction_date must use YYYY-MM-DD.")
+        account = accounts.get(raw.get("account", "").strip())
+        if account is None:
+            row_errors.append("Unknown or inactive cashbook account.")
+        entry_type = raw.get("entry_type", "").strip()
+        if entry_type not in {CashbookEntry.EntryType.INFLOW, CashbookEntry.EntryType.OPENING}:
+            row_errors.append("Only inflow and opening rows can be imported; outflows must use linked payments.")
+        try:
+            amount = Decimal(raw.get("amount", "").strip())
+            if not amount.is_finite() or amount <= 0:
+                raise ValueError
+        except Exception:
+            amount = None
+            row_errors.append("amount must be a positive decimal.")
+        if entry_type == CashbookEntry.EntryType.INFLOW and not raw.get("category", "").strip():
+            row_errors.append("category is required for inflows.")
+        fingerprint = (
+            date_value, account.pk if account else None, entry_type,
+            str(amount) if amount is not None else "", raw.get("reference", "").strip(),
+        )
+        if fingerprint in seen:
+            row_errors.append("Duplicate row within this file.")
+        seen.add(fingerprint)
+        if account and parsed_date and amount is not None and entry_type in CashbookEntry.EntryType.values:
+            if CashbookEntry.objects.filter(
+                account=account, transaction_date=parsed_date,
+                entry_type=entry_type, amount=amount,
+                reference=raw.get("reference", "").strip(),
+            ).exists():
+                row_errors.append("A matching ledger row already exists.")
+        item = {
+            "line": line_number,
+            "transaction_date": date_value,
+            "account": raw.get("account", "").strip(),
+            "entry_type": entry_type,
+            "amount": str(amount) if amount is not None else None,
+            "category": raw.get("category", "").strip(),
+            "description_en": raw.get("description_en", "").strip(),
+            "description_ur": raw.get("description_ur", "").strip(),
+            "reference": raw.get("reference", "").strip(),
+            "valid": not row_errors,
+            "errors": row_errors,
+        }
+        results.append(item)
+        if row_errors:
+            errors.append({"line": line_number, "errors": row_errors})
+    return JsonResponse({
+        "status": "preview_only",
+        "posted": False,
+        "total_rows": len(results),
+        "valid_rows": sum(1 for item in results if item["valid"]),
+        "invalid_rows": len(errors),
+        "results": results,
+        "errors": errors,
+        "message": "Preview only. No financial records have been created.",
+    })
