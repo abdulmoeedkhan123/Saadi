@@ -147,6 +147,10 @@
     try { delete data.sale_id; await api("/api/v1/meat/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Customer receipt recorded."); await loadCollection("meat-sales"); }
     catch(error){showNotice(error.message,true);} finally{button.disabled=false;}
   });
+  $("#payroll-record-form input[name=period_id]").addEventListener("change",async event=>{
+    if(!event.target.value) return;
+    try {await loadPayrollRecords(event.target.value);} catch(error){showNotice(error.message,true);}
+  });
   const loadPayrollRecords=async periodId=>{
     const data=await api("/api/v1/workforce/payroll-periods/"+periodId+"/records/");
     renderTable("#list-payroll-records",data.results||[],["id","employee_code","employee_name","payable_days","gross_pay","approved_deductions","bonus","net_pay","amount_paid","amount_due","status"]);
