@@ -625,6 +625,8 @@ class RoznamchaApiTests(TestCase):
             password="test-password",
         )
         self.client.force_login(self.user)
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.user.groups.add(manager_group)
 
     def post_json(self, path, data):
         return self.client.post(
@@ -676,7 +678,7 @@ class RoznamchaApiTests(TestCase):
         response = self.client.get("/api/v1/cashbook/daily-summary/")
         self.assertEqual(response.status_code, 200)
         totals = response.json()["totals"]
-        self.assertEqual(totals["opening_balance"], "1000")
-        self.assertEqual(totals["total_income"], "250")
+        self.assertEqual(totals["opening_balance"], "1000.00")
+        self.assertEqual(totals["total_income"], "250.00")
         self.assertEqual(totals["total_expenses"], "0")
-        self.assertEqual(totals["closing_balance"], "1250")
+        self.assertEqual(totals["closing_balance"], "1250.00")
