@@ -1,6 +1,7 @@
 import json
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from core.models import InventoryItem, StockMovement
@@ -11,6 +12,8 @@ class Phase3MeatApiTests(TestCase):
         user = get_user_model().objects.create_user(
             username="phase3-operator", password="test-password",
         )
+        group, _ = Group.objects.get_or_create(name="Manager")
+        user.groups.add(group)
         self.client.force_login(user)
         self.supplier = self.post("/api/v1/suppliers/", {"name_en": "Livestock supplier"}).json()
         self.customer = self.post("/api/v1/customers/", {"name_en": "Meat customer"}).json()
