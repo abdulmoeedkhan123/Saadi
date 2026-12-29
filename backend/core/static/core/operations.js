@@ -151,7 +151,17 @@
     const data=await api("/api/v1/workforce/payroll-periods/"+periodId+"/records/");
     renderTable("#list-payroll-records",data.results||[],["id","employee_code","employee_name","payable_days","gross_pay","approved_deductions","bonus","net_pay","amount_paid","amount_due","status"]);
   };
-  $("#payroll-record-form").addEventListener("submit",async event=>{
+  $("#purchase-payment-form").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=serialize(form),purchaseId=data.purchase_id,button=$("button",form);button.disabled=true;
+    try {delete data.purchase_id;await api("/api/v1/purchases/"+purchaseId+"/payments/",{method:"POST",body:JSON.stringify(data)});form.reset();showNotice("Supplier payment recorded.");await loadCollection("purchases");}
+    catch(error){showNotice(error.message,true);}finally{button.disabled=false;}
+  });
+  $("#animal-payment-form").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,data=serialize(form),purchaseId=data.purchase_id,button=$("button",form);button.disabled=true;
+    try {delete data.purchase_id;await api("/api/v1/livestock/animals/purchases/"+purchaseId+"/payments/",{method:"POST",body:JSON.stringify(data)});form.reset();showNotice("Animal purchase payment recorded.");await loadCollection("animals");}
+    catch(error){showNotice(error.message,true);}finally{button.disabled=false;}
+  });
+    $("#payroll-record-form").addEventListener("submit",async event=>{
     event.preventDefault(); const form=event.currentTarget,data=serialize(form),periodId=data.period_id,button=$("button",form);button.disabled=true;
     try {delete data.period_id;await api("/api/v1/workforce/payroll-periods/"+periodId+"/records/",{method:"POST",body:JSON.stringify(data)});form.reset();showNotice("Payroll draft created.");await loadCollection("payroll-periods");await loadPayrollRecords(periodId);}
     catch(error){showNotice(error.message,true);}finally{button.disabled=false;}
