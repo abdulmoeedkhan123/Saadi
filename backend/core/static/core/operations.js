@@ -46,7 +46,13 @@
     animals:{url:"/api/v1/livestock/animals/",keys:["id","tag_number","species","breed","purchase_price","latest_weight_kg","payment_status"]},
     feed:{url:"/api/v1/livestock/feed-events/",keys:["id","animal_id","feed_item_name","feed_date","quantity"]},
     items:{url:"/api/v1/inventory/items/",keys:["id","sku","name_en","category","unit","current_stock","reorder_level"]},
-    employees:{url:"/api/v1/workforce/employees/",keys:["id","employee_code","name_en","role","pay_type","agreed_pay","status"]}
+    employees:{url:"/api/v1/workforce/employees/",keys:["id","employee_code","name_en","role","pay_type","agreed_pay","status"]},
+    "meat-batches":{url:"/api/v1/meat/processing-batches/",keys:["id","batch_code","animal_tag","processing_date","live_weight_kg","carcass_weight_kg","meat_output_kg","meat_available_kg"]},
+    "meat-sales":{url:"/api/v1/meat/sales/",keys:["id","customer_name","sale_date","total","total_paid","amount_due","payment_status"]},
+    machines:{url:"/api/v1/machinery/",keys:["id","asset_code","name","machine_type","make_model","is_active"]},
+    "machine-usage":{url:"/api/v1/machinery/usage/",keys:["id","machine_name","usage_date","hours","operator","activity"]},
+    "machine-fuel":{url:"/api/v1/machinery/fuel/",keys:["id","machine_name","fuel_item","fuel_date","quantity"]},
+    "machine-repairs":{url:"/api/v1/machinery/repairs/",keys:["id","machine_name","repair_date","description","downtime_hours","expense_id"]}
   };
   async function loadCollection(name) {
     const config=collections[name]; if(!config) return [];
@@ -67,8 +73,8 @@
       catch (_) { $("#"+id).textContent="—"; }
     }
   }
-  const numberFields=new Set(["area","planted_area","quantity","quantity_kg","input_weight_kg","bale_weight_kg","bale_count","customer_id","field_id","crop_id","season_id","inventory_item_id","animal_id","feed_item_id","supplier_id","purchase_price","weight_kg","unit_price","reorder_level","agreed_pay"]);
-  const optionalFields=new Set(["location","name_ur","planting_date","expected_harvest_date","inventory_item_id","quantity","birth_date","breed","notes","recorded_date","feed_date","production_date","sale_date","activity_date","harvest_date","source_season_id"]);
+  const numberFields=new Set(["area","planted_area","quantity","quantity_kg","input_weight_kg","bale_weight_kg","bale_count","customer_id","field_id","crop_id","season_id","inventory_item_id","animal_id","feed_item_id","supplier_id","purchase_price","weight_kg","unit_price","reorder_level","agreed_pay","live_weight_kg","carcass_weight_kg","meat_output_kg","byproduct_weight_kg","quantity_kg","unit_price_per_kg","hours","downtime_hours","field_activity_id","expense_id"]);
+  const optionalFields=new Set(["location","name_ur","planting_date","expected_harvest_date","inventory_item_id","quantity","birth_date","breed","notes","recorded_date","feed_date","production_date","sale_date","activity_date","harvest_date","source_season_id","processing_date","fuel_date","usage_date","repair_date","purchase_date","byproduct_weight_kg","expense_id","supplier_id"]);
   const serialize=form => {
     const payload={};
     new FormData(form).forEach((value,key) => {
@@ -88,6 +94,10 @@
         payload.lines=[{batch_id:payload.batch_id,bale_count:payload.bale_count,unit_price:payload.unit_price}];
         delete payload.batch_id; delete payload.bale_count; delete payload.unit_price;
       }
+      if(form.dataset.endpoint.endsWith("/meat/sales/")) {
+        payload.lines=[{batch_id:payload.batch_id,quantity_kg:payload.quantity_kg,unit_price_per_kg:payload.unit_price_per_kg}];
+        delete payload.batch_id; delete payload.quantity_kg; delete payload.unit_price_per_kg;
+      }
       await api(form.dataset.endpoint,{method:"POST",body:JSON.stringify(payload)});
       form.reset(); showNotice("Record saved successfully.");
       if(form.dataset.list) await loadCollection(form.dataset.list);
@@ -100,7 +110,7 @@
       try { const data=await api(collections[name].url); $("#"+id).textContent=(data.results||[]).length; } catch(_){}
     }
   }
-  $("#weight-form").addEventListener("submit",async event=>{
+  $("#meat-payment-form").addEventListener("submit",async event=>{\n    event.preventDefault(); const form=event.currentTarget, data=serialize(form), saleId=data.sale_id;\n    const button=$("button",form); button.disabled=true;\n    try { delete data.sale_id; await api("/api/v1/meat/sales/"+saleId+"/payments/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Customer receipt recorded."); await loadCollection("meat-sales"); }\n    catch(error){showNotice(error.message,true);} finally{button.disabled=false;}\n  });\n  $("#weight-form").addEventListener("submit",async event=>{
     event.preventDefault(); const form=event.currentTarget, data=serialize(form), animalId=data.animal_id;
     const button=$("button",form); button.disabled=true;
     try { delete data.animal_id; await api("/api/v1/livestock/animals/"+animalId+"/weights/",{method:"POST",body:JSON.stringify(data)}); form.reset(); showNotice("Animal weight saved."); await loadCollection("animals"); }
