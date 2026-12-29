@@ -3,7 +3,8 @@ from decimal import Decimal
 
 from django.db.models import Sum
 from django.http import JsonResponse
-from django.utils import timezone\nfrom django.utils.dateparse import parse_date
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from core.api import api_endpoint, item_stock_expression
 from core.models import (
