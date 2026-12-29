@@ -1,4 +1,5 @@
 import uuid
+from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -254,7 +255,7 @@ class PayrollPeriod(models.Model):
         if self.pay_date and self.pay_date.weekday() != 3:
             raise ValidationError({"pay_date": "Weekly payroll pay date must be Thursday."})
         if self.start_date and self.end_date and self.pay_date:
-            if not self.start_date <= self.pay_date <= self.end_date + timezone.timedelta(days=7):
+            if not self.start_date <= self.pay_date <= self.end_date + timedelta(days=7):
                 raise ValidationError({"pay_date": "Pay date is outside the payroll period window."})
 
     def __str__(self):
