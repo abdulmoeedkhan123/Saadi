@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db.models import Sum
@@ -67,7 +68,7 @@ def operations_summary(request):
     upcoming = list(
         CropSeason.objects.filter(
             expected_harvest_date__gte=today,
-            expected_harvest_date__lte=today + timezone.timedelta(days=30),
+            expected_harvest_date__lte=today + timedelta(days=30),
         ).select_related("field", "crop").values(
             "id", "season_name", "expected_harvest_date",
             "field__code", "crop__name_en",
