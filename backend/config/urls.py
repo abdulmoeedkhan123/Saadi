@@ -22,12 +22,14 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import include, path
 from core.views import health_check
+from core.operations_views import operations_dashboard
 from roznamcha.views import workspace
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health_check),
     path("roznamcha/", workspace, name="roznamcha-workspace"),
+    path("operations/", operations_dashboard, name="operations-dashboard"),
     path("api/v1/", include("core.urls")),
     path("api/v1/workforce/", include("workforce.urls")),
     path("api/v1/roznamcha/", include("roznamcha.urls")),
