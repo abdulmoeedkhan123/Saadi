@@ -70,7 +70,7 @@ The operations page requires an authenticated Django session. Browser POST reque
 
 - Phase 3 is an implementation in progress, not yet production-certified.
 - Browser forms currently use numeric record IDs in several workflows; searchable selectors and guided record pickers remain a usability improvement.
-- Workforce payroll period creation, payroll approval, and payment posting need a complete end-to-end workflow and reconciliation design.
+- Payroll workflow is now available, but automated attendance-to-payroll calculation, payslip output, and live bank reconciliation remain future work.
 - Workforce manager attendance review/correction screens need completion.
 - Meat byproduct inventory posting and full slaughter-to-stock traceability need a defined product/stock model before implementation.
 - Machinery repair expense creation and approval should remain linked to the expense ledger; current API links an existing expense but does not automatically create one.
