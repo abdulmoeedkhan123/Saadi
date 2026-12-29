@@ -67,6 +67,16 @@ def row_data(row):
         "posted_cashbook_entry_id": row.posted_cashbook_entry_id,
         "status_label_en": row.get_status_display(),
         "entry_type_label_en": row.get_entry_type_display(),
+"status_label_ur": {
+    OCRDraftRow.Status.NEEDS_REVIEW: "جائزہ درکار",
+    OCRDraftRow.Status.ACCEPTED: "منظور شدہ",
+    OCRDraftRow.Status.REJECTED: "مسترد",
+}.get(row.status, row.status),
+"entry_type_label_ur": {
+    OCRDraftRow.EntryType.INCOME: "آمدن",
+    OCRDraftRow.EntryType.EXPENSE: "اخراجات",
+    OCRDraftRow.EntryType.UNKNOWN: "غیر درجہ بند",
+}.get(row.entry_type, row.entry_type),
     }
 
 
