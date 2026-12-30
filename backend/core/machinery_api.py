@@ -137,7 +137,7 @@ def fuel_data(record):
         "inventory_item_id": record.inventory_item_id,
         "fuel_item": record.inventory_item.name_en,
         "fuel_date": record.fuel_date.isoformat(),
-        "quantity": str(record.quantity),
+        "quantity": f"{record.quantity:.3f}",
         "stock_movement_id": record.stock_movement_id,
         "expense_id": record.expense_id,
         "notes": record.notes,
