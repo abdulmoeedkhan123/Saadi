@@ -30,10 +30,10 @@ class RoznamchaWorkspaceViewTests(TestCase):
         self.client.force_login(manager)
         response = self.client.get(reverse("roznamcha-workspace"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Daily register")
+        self.assertContains(response, "Simple working registers")
         self.assertContains(response, "اردو")
 
-    def test_workspace_exposes_manual_transaction_entry_fields(self):
+    def test_workspace_exposes_three_simple_register_sections(self):
         manager = get_user_model().objects.create_user(
             username="workspace-entry-manager", password="test"
         )
@@ -42,6 +42,9 @@ class RoznamchaWorkspaceViewTests(TestCase):
         self.client.force_login(manager)
         response = self.client.get(reverse("roznamcha-workspace"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'id="transaction-entry"')
-        self.assertContains(response, 'name="paid_now"')
-        self.assertContains(response, "ادھار فروخت نہیں")
+        self.assertContains(response, "Roznamcha OCR register")
+        self.assertContains(response, "Stock register")
+        self.assertContains(response, "Staff debit-credit register")
+        self.assertContains(response, 'id="scan-upload"')
+        self.assertContains(response, 'id="stock-purchase-form"')
+        self.assertContains(response, 'id="staff-ledger-form"')

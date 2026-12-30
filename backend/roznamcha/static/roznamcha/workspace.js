@@ -1,23 +1,392 @@
-(()=>{
-const $=id=>document.getElementById(id);let page=1,language="en",activeScan=null,accountsCache=[];
-const translations={"No records found.":"کوئی ریکارڈ نہیں ملا۔","Date":"تاریخ","Account":"اکاؤنٹ","Type":"قسم","Category":"زمرہ","Description":"تفصیل","Amount":"رقم","Reference":"حوالہ","Customer":"گاہک","Sale":"فروخت","Invoiced":"بل شدہ رقم","Received":"وصول شدہ","Outstanding":"بقایا","Status":"حیثیت","Supplier":"سپلائر","Source":"ذریعہ","Total":"کل","Paid":"ادا شدہ","Balance":"بقایا","Cash received":"وصول شدہ نقد","Expenses paid":"ادا شدہ اخراجات","Net cash movement":"خالص نقد لین دین","Customer receivables":"گاہکوں سے وصولیاں","Supplier payables":"سپلائر واجبات","Previous":"پچھلا","Next":"اگلا","records":"ریکارڈ","No scans uploaded yet.":"ابھی کوئی اسکین اپ لوڈ نہیں ہوا۔","Open review":"جائزہ کھولیں","Draft rows":"مسودہ اندراجات","Accept selected":"منتخب قبول کریں","Reject selected":"منتخب مسترد کریں","Select at least one draft row.":"کم از کم ایک مسودہ منتخب کریں۔","Review saved. Accepted rows remain unposted until separately posted.":"جائزہ محفوظ ہوگیا۔ قبول شدہ اندراجات الگ سے پوسٹ ہونے تک غیر درج رہیں گے۔","Scan uploaded. Select Open review to process OCR.":"اسکین اپ لوڈ ہوگیا۔ او سی آر کے لیے جائزہ کھولیں۔","Transaction saved.":"لین دین محفوظ ہوگیا۔","Choose an active cash account first.":"پہلے فعال کیش اکاؤنٹ منتخب کریں۔","Expense payment cannot exceed the expense amount.":"اخراجات کی ادائیگی کل رقم سے زیادہ نہیں ہوسکتی۔","Record payment":"ادائیگی درج کریں","Enter payment amount (PKR):":"ادائیگی کی رقم درج کریں (روپے):","Choose account ID:":"اکاؤنٹ آئی ڈی منتخب کریں:","Payment recorded.":"ادائیگی درج ہوگئی۔"};const t=s=>language==="ur"?(translations[s]||s):s;const money=v=>new Intl.NumberFormat(language==="ur"?"ur-PK":"en-PK",{style:"currency",currency:"PKR",maximumFractionDigits:2}).format(Number(v||0));
-const notice=msg=>{$("notice").textContent=t(msg);$("notice").classList.add("show")};
-const csrf=()=>document.cookie.split("; ").find(x=>x.startsWith("csrftoken="))?.split("=")[1]||"";
-async function api(url,options={}){const headers={...(options.headers||{})};if(options.body&&!(options.body instanceof FormData)){headers["Content-Type"]="application/json";headers["X-CSRFToken"]=csrf()}else if(options.method&&options.method!=="GET"){headers["X-CSRFToken"]=csrf()}const response=await fetch(url,{credentials:"same-origin",...options,headers});let data;try{data=await response.json()}catch{data={detail:response.statusText}}if(!response.ok)throw new Error(data.detail||JSON.stringify(data.errors||data));return data}
-function table(target,columns,rows){if(!rows.length){$(target).innerHTML='<div class="empty">'+t("No records found.")+'</div>';return}$(target).innerHTML='<table><thead><tr>'+columns.map(c=>'<th>'+t(c[0])+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+columns.map(c=>'<td class="'+(c[2]||"")+'">'+(c[1](row)??"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table>'}
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let language = "en";
+  let cashAccounts = [];
 
-async function loadEntryAccounts(){try{const d=await api("/api/v1/cashbook/accounts/");accountsCache=d.results||[];const select=$("entry-account");const reportSelect=$("report-account");if(reportSelect)reportSelect.innerHTML='<option value="">All cash accounts</option>'+accountsCache.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join("");select.innerHTML=(d.results||[]).map(a=>'<option value="'+a.id+'">'+a.name+' · '+money(a.balance)+'</option>').join("");if(!d.results?.length)select.innerHTML='<option value="">'+t("Choose an active cash account first.")+'</option>'}catch(e){notice(e.message)}}
-async function saveTransaction(event){event.preventDefault();const f=event.currentTarget,fd=new FormData(f),kind=fd.get("kind"),amount=Number(fd.get("amount")),paid=Number(fd.get("paid_now")||0),account_id=Number(fd.get("account_id")),date=fd.get("date");if((kind==="income"||paid>0)&&!account_id)return notice("Choose an active cash account first.");if(!Number.isFinite(amount)||amount<=0)return notice("Enter a valid positive amount.");if(kind==="expense"&&(!Number.isFinite(paid)||paid<0||paid>amount))return notice("Expense payment cannot exceed the expense amount.");try{if(kind==="income"){await api("/api/v1/cashbook/entries/",{method:"POST",body:JSON.stringify({account_id,entry_type:"inflow",amount:fd.get("amount"),transaction_date:date,category:fd.get("category"),description:fd.get("description"),description_ur:fd.get("description_ur"),reference:fd.get("reference")})})}else{const expense=await api("/api/v1/expenses/",{method:"POST",body:JSON.stringify({expense_date:date,category:fd.get("category"),department:fd.get("department"),amount:fd.get("amount"),reference:fd.get("reference"),description:fd.get("description")})});if(paid>0){await api("/api/v1/expenses/"+expense.id+"/payments/",{method:"POST",body:JSON.stringify({account_id,amount:fd.get("paid_now"),transaction_date:date,description:fd.get("description"),description_ur:fd.get("description_ur"),reference:fd.get("reference")})})}}notice("Transaction saved.");f.reset();$("entry-date").value=new Date().toISOString().slice(0,10);$("entry-kind").value="income";$("entry-category").value="sales";$("transaction-entry").querySelector('[name="paid_now"]').value="0";$("transaction-entry").querySelector('[name="paid_now"]').disabled=true;await loadEntryAccounts();page=1;await loadRegister();if(kind==="expense")await loadSuppliers()}catch(e){notice(e.message)}}
-async function loadRegister(){const q=new URLSearchParams({page:String(page),page_size:"50",search:$("register-search").value,from_date:$("from-date").value,to_date:$("to-date").value});try{const d=await api("/api/v1/cashbook/entries/?"+q);table("register-table",[["Date",r=>r.transaction_date],["Account",r=>r.account_name||r.account],["Type",r=>r.entry_type],["Category",r=>r.category],["Description",r=>r.description+" "+(r.description_ur||"")],["Amount",r=>money(r.amount),"amount"],["Reference",r=>r.reference]],d.results||[]);$("register-pages").innerHTML='<button id="prev-page">Previous</button><span>Page '+(d.pagination?.page||1)+' of '+(d.pagination?.pages||1)+' · '+(d.pagination?.total||0)+' records</span><button id="next-page">Next</button>';$("prev-page").disabled=page<=1;$("next-page").disabled=page>=(d.pagination?.pages||1);$("prev-page").onclick=()=>{page--;loadRegister()};$("next-page").onclick=()=>{page++;loadRegister()}}catch(e){notice(e.message)}}
-async function loadReceivables(){try{const d=await api("/api/v1/finance/receivables/");table("receivables-table",[["Customer",r=>r.customer],["Date",r=>r.date],["Sale",r=>r.sale_type],["Invoiced",r=>money(r.total),"amount"],["Received",r=>money(r.paid),"amount"],["Outstanding",r=>money(r.balance),"amount"],["Status",r=>r.status]],d.results||[])}catch(e){notice(e.message)}}
-async function loadSuppliers(){try{const d=await api("/api/v1/finance/supplier-ledger/");table("suppliers-table",[["Supplier",r=>r.supplier],["Date",r=>r.date],["Source",r=>r.source_type],["Reference",r=>r.reference],["Total",r=>money(r.total),"amount"],["Paid",r=>money(r.paid),"amount"],["Balance",r=>money(r.balance),"amount"],["Status",r=>r.status],["",r=>Number(r.balance)>0?'<button class="row-action" data-pay-source="'+r.source_type+'" data-pay-id="'+r.source_id+'" data-pay-balance="'+r.balance+'">'+t("Record payment")+'</button>':""]],d.results||[]);document.querySelectorAll("[data-pay-source]").forEach(b=>b.onclick=()=>paySupplierRecord(b.dataset.paySource,b.dataset.payId,b.dataset.payBalance))}catch(e){notice(e.message)}}
-async function paySupplierRecord(source,id,balance){try{if(!accountsCache.length)await loadEntryAccounts();const amount=prompt(t("Enter payment amount (PKR):"),balance);if(amount===null)return;const accountList=accountsCache.map(a=>a.id+" — "+a.name).join("\\n");const account_id=Number(prompt(t("Choose account ID:")+"\\n"+accountList,accountsCache[0]?.id||""));if(!account_id)return;const paths={purchase:"/api/v1/purchases/"+id+"/payments/",expense:"/api/v1/expenses/"+id+"/payments/",animal_purchase:"/api/v1/livestock/animals/purchases/"+id+"/payments/"};if(!paths[source])return notice("Unsupported payable source.");await api(paths[source],{method:"POST",body:JSON.stringify({account_id,amount,transaction_date:new Date().toISOString().slice(0,10)})});notice("Payment recorded.");await loadSuppliers();await loadRegister();await loadReport()}catch(e){notice(e.message)}}
-async function loadReport(){try{const q=new URLSearchParams();if($("report-from").value)q.set("from_date",$("report-from").value);if($("report-to").value)q.set("to_date",$("report-to").value);if($("report-account").value)q.set("account_id",$("report-account").value);const d=await api("/api/v1/finance/report/?"+q.toString());const labels=[["Cash received","income_received"],["Expenses paid","expenses_paid"],["Net cash movement","net_cash_movement"],["Customer receivables","customer_receivables"],["Supplier payables","supplier_payables"]];$("report-cards").innerHTML=labels.map(([label,key])=>'<div class="metric"><span>'+t(label)+'</span><strong>'+money(d[key])+'</strong></div>').join("")}catch(e){notice(e.message)}}
-async function loadScans(){try{const d=await api("/api/v1/roznamcha/scans/");$("scan-list").innerHTML=(d.results||[]).map(s=>'<div class="scan"><div><strong>'+s.original_filename+'</strong><small>'+s.status+' · '+(s.register_date||"No date")+'</small></div><button class="row-action" data-scan="'+s.id+'">'+t("Open review")+'</button></div>').join("")||'<div class="empty">'+t('No scans uploaded yet.')+'</div>';document.querySelectorAll("[data-scan]").forEach(b=>b.onclick=()=>openScan(b.dataset.scan))}catch(e){notice(e.message)}}
-async function openScan(id){activeScan=id;try{let scan=await api("/api/v1/roznamcha/scans/"+id+"/");if(scan.status==="uploaded"||scan.status==="ocr_pending"){try{await api("/api/v1/roznamcha/scans/"+id+"/process/",{method:"POST"})}catch(e){notice("OCR processing: "+e.message)}}const d=await api("/api/v1/roznamcha/scans/"+id+"/draft-rows/");const rows=d.results||[];$("draft-review").innerHTML='<h3>'+t('Draft rows')+' · '+rows.length+'</h3>'+rows.map(r=>'<label class="scan"><input type="checkbox" class="draft-check" value="'+r.id+'" '+(r.posted_at?"disabled":"")+'><span><b>'+r.status_label_en+' / '+r.status_label_ur+'</b><small>'+r.transaction_date+' · '+r.description_ur+' '+r.description_en+' · '+money(r.amount)+'</small></span></label>').join("")+'<div class="filters"><button id="accept-drafts" class="primary">'+t("Accept selected")+'</button><button id="reject-drafts" class="secondary">'+t("Reject selected")+'</button></div>';for(const [id,status] of [["accept-drafts","accepted"],["reject-drafts","rejected"]])$(id).onclick=async()=>{const row_ids=[...document.querySelectorAll(".draft-check:checked")].map(x=>x.value);if(!row_ids.length)return notice("Select at least one draft row.");try{await api("/api/v1/roznamcha/draft-rows/bulk-review/",{method:"POST",body:JSON.stringify({row_ids,status})});notice("Review saved. Accepted rows remain unposted until separately posted.");openScan(activeScan)}catch(e){notice(e.message)}}}catch(e){notice(e.message)}}
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.panel).classList.add("active");if(b.dataset.panel==="receivables")loadReceivables();if(b.dataset.panel==="suppliers")loadSuppliers();if(b.dataset.panel==="reports")loadReport();if(b.dataset.panel==="review")loadScans()});
-$("search-register").onclick=()=>{page=1;loadRegister()};$("filter-report").onclick=loadReport;$("transaction-entry").onsubmit=saveTransaction;$("entry-kind").onchange=e=>{$("entry-category").value=e.target.value==="income"?"sales":"other";$("transaction-entry").querySelector("[name=paid_now]").disabled=e.target.value!=="expense"};$("export-csv").onclick=()=>location.href="/api/v1/finance/cashbook/export.csv";$("report-csv").onclick=()=>location.href="/api/v1/finance/report/?format=csv";
-$("scan-upload").onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/v1/roznamcha/scans/",{method:"POST",body:new FormData(e.target)});notice("Scan uploaded. Select Open review to process OCR.");await loadScans();await openScan(d.id)}catch(err){notice(err.message)}};
-function setLanguage(next){language=next;document.documentElement.lang=next;document.documentElement.dir=next==="ur"?"rtl":"ltr";document.querySelectorAll("[data-en][data-ur]").forEach(el=>el.textContent=el.dataset[next]);$("lang-en").classList.toggle("active",next==="en");$("lang-ur").classList.toggle("active",next==="ur");const panel=document.querySelector(".panel.active")?.id;if(panel==="register")loadRegister();if(panel==="receivables")loadReceivables();if(panel==="suppliers")loadSuppliers();if(panel==="reports")loadReport();if(panel==="review")loadScans()}
-$("lang-en").onclick=()=>setLanguage("en");$("lang-ur").onclick=()=>setLanguage("ur");$("entry-date").value=new Date().toISOString().slice(0,10);loadEntryAccounts();loadRegister();
+  const translations = {
+    "No records found.": "کوئی ریکارڈ نہیں ملا۔",
+    "Upload complete.": "اپ لوڈ مکمل ہوگیا۔",
+    "OCR processing complete.": "او سی آر پروسیسنگ مکمل ہوگئی۔",
+    "Row review saved.": "قطار کا جائزہ محفوظ ہوگیا۔",
+    "Row posted to ledger.": "قطار لیجر میں پوسٹ ہوگئی۔",
+    "Stock entry saved.": "اسٹاک اندراج محفوظ ہوگیا۔",
+    "Staff entry saved.": "اسٹاف اندراج محفوظ ہوگیا۔",
+    "Please choose a cash account first.": "پہلے کیش اکاؤنٹ منتخب کریں۔",
+    "OCR processing failed": "او سی آر پروسیسنگ ناکام",
+  };
+
+  const t = (text) => (language === "ur" ? (translations[text] || text) : text);
+
+  function notice(message) {
+    const root = $("notice");
+    root.textContent = t(message);
+    root.classList.add("show");
+  }
+
+  function csrfToken() {
+    return (
+      document.cookie
+        .split("; ")
+        .find((item) => item.startsWith("csrftoken="))
+        ?.split("=")[1] || ""
+    );
+  }
+
+  async function api(url, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    const request = { credentials: "same-origin", ...options, headers };
+    if (options.body && !(options.body instanceof FormData)) {
+      request.headers["Content-Type"] = "application/json";
+    }
+    if ((options.method || "GET") !== "GET") {
+      request.headers["X-CSRFToken"] = csrfToken();
+    }
+    const response = await fetch(url, request);
+    let payload = {};
+    try {
+      payload = await response.json();
+    } catch {
+      payload = {};
+    }
+    if (!response.ok) {
+      const errorText = payload.detail || JSON.stringify(payload.errors || payload);
+      throw new Error(errorText || response.statusText);
+    }
+    return payload;
+  }
+
+  function formatMoney(value) {
+    return new Intl.NumberFormat(language === "ur" ? "ur-PK" : "en-PK", {
+      style: "currency",
+      currency: "PKR",
+      maximumFractionDigits: 2,
+    }).format(Number(value || 0));
+  }
+
+  function renderTable(target, columns, rows) {
+    const root = $(target);
+    if (!rows.length) {
+      root.innerHTML = `<div class="empty">${t("No records found.")}</div>`;
+      return;
+    }
+    root.innerHTML =
+      `<table><thead><tr>${columns
+        .map((column) => `<th>${column.label}</th>`)
+        .join("")}</tr></thead><tbody>` +
+      rows
+        .map(
+          (row) =>
+            `<tr>${columns
+              .map((column) => `<td>${column.render(row) ?? "—"}</td>`)
+              .join("")}</tr>`,
+        )
+        .join("") +
+      "</tbody></table>";
+  }
+
+  async function loadCashAccounts() {
+    const payload = await api("/api/v1/cashbook/accounts/");
+    cashAccounts = payload.results || [];
+    const accountOptions = cashAccounts
+      .map(
+        (account) =>
+          `<option value="${account.id}">${account.name} · ${formatMoney(account.balance)}</option>`,
+      )
+      .join("");
+    $("post-account").innerHTML =
+      accountOptions || `<option value="">${t("Please choose a cash account first.")}</option>`;
+  }
+
+  async function loadSuppliersAndItems() {
+    const [suppliers, items] = await Promise.all([
+      api("/api/v1/suppliers/"),
+      api("/api/v1/inventory/items/"),
+    ]);
+    $("stock-supplier").innerHTML = (suppliers.results || [])
+      .map((supplier) => `<option value="${supplier.id}">${supplier.name_en}</option>`)
+      .join("");
+    $("stock-item").innerHTML = (items.results || [])
+      .map((item) => `<option value="${item.id}">${item.sku} · ${item.name_en}</option>`)
+      .join("");
+  }
+
+  async function loadEmployees() {
+    const payload = await api("/api/v1/workforce/employees/");
+    $("staff-employee").innerHTML = (payload.results || [])
+      .map((employee) => `<option value="${employee.id}">${employee.employee_code} · ${employee.name_en}</option>`)
+      .join("");
+  }
+
+  async function loadRoznamchaPosted() {
+    const payload = await api("/api/v1/cashbook/entries/?page=1&page_size=100");
+    const rows = (payload.results || []).filter(
+      (entry) =>
+        String(entry.reference || "").startsWith("ROZ-") ||
+        String(entry.category || "").includes("roznamcha"),
+    );
+    renderTable(
+      "roznamcha-posted",
+      [
+        { label: "Date", render: (row) => row.transaction_date },
+        { label: "Type", render: (row) => row.entry_type },
+        { label: "Description", render: (row) => `${row.description || ""} ${row.description_ur || ""}`.trim() },
+        { label: "Amount", render: (row) => formatMoney(row.amount) },
+        { label: "Reference", render: (row) => row.reference || "" },
+      ],
+      rows,
+    );
+  }
+
+  async function loadScans() {
+    const payload = await api("/api/v1/roznamcha/scans/");
+    const scans = payload.results || [];
+    $("scan-list").innerHTML =
+      scans
+        .map(
+          (scan) =>
+            `<div class="scan">
+              <div>
+                <strong>${scan.original_filename}</strong>
+                <small>${scan.status} · ${scan.page_type} · ${scan.register_date || "no date"}</small>
+              </div>
+              <div>
+                <button class="row-action" type="button" data-process-scan="${scan.id}">Process</button>
+                <button class="row-action" type="button" data-open-scan="${scan.id}">Open</button>
+              </div>
+            </div>`,
+        )
+        .join("") || `<div class="empty">${t("No records found.")}</div>`;
+
+    document.querySelectorAll("[data-process-scan]").forEach((button) => {
+      button.onclick = () => processScan(button.dataset.processScan);
+    });
+    document.querySelectorAll("[data-open-scan]").forEach((button) => {
+      button.onclick = () => openScan(button.dataset.openScan);
+    });
+  }
+
+  async function processScan(scanId) {
+    try {
+      await api(`/api/v1/roznamcha/scans/${scanId}/process/`, { method: "POST" });
+      notice("OCR processing complete.");
+      await loadScans();
+      await openScan(scanId);
+    } catch (error) {
+      notice(`${t("OCR processing failed")}: ${error.message}`);
+    }
+  }
+
+  async function openScan(scanId) {
+    const payload = await api(`/api/v1/roznamcha/scans/${scanId}/draft-rows/`);
+    const rows = payload.results || [];
+    renderTable(
+      "scan-review",
+      [
+        { label: "Row", render: (row) => row.row_number },
+        { label: "Date", render: (row) => row.transaction_date || "" },
+        { label: "Type", render: (row) => `${row.entry_type_label_en} / ${row.entry_type_label_ur}` },
+        { label: "Description", render: (row) => `${row.description_ur || ""} ${row.description_en || ""}`.trim() },
+        { label: "Amount", render: (row) => (row.amount ? formatMoney(row.amount) : "") },
+        { label: "Status", render: (row) => `${row.status_label_en} / ${row.status_label_ur}` },
+        {
+          label: "Actions",
+          render: (row) =>
+            row.posted_at
+              ? "Posted"
+              : `<button class="row-action" type="button" data-row-review="${row.id}" data-next-status="accepted">Accept</button>
+                 <button class="row-action" type="button" data-row-review="${row.id}" data-next-status="rejected">Reject</button>
+                 <button class="row-action" type="button" data-row-post="${row.id}" data-entry-type="${row.entry_type}" data-amount="${row.amount || ""}">Post</button>`,
+        },
+      ],
+      rows,
+    );
+    bindScanRowActions(scanId);
+  }
+
+  function bindScanRowActions(scanId) {
+    document.querySelectorAll("[data-row-review]").forEach((button) => {
+      button.onclick = async () => {
+        await api(`/api/v1/roznamcha/draft-rows/${button.dataset.rowReview}/review/`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: button.dataset.nextStatus }),
+        });
+        notice("Row review saved.");
+        await openScan(scanId);
+      };
+    });
+    document.querySelectorAll("[data-row-post]").forEach((button) => {
+      button.onclick = async () => {
+        const accountId = $("post-account").value;
+        if (!accountId) {
+          notice("Please choose a cash account first.");
+          return;
+        }
+        const payload = { account_id: Number(accountId) };
+        if (button.dataset.entryType === "expense") {
+          payload.paid_amount = button.dataset.amount || "0";
+        }
+        await api(`/api/v1/roznamcha/draft-rows/${button.dataset.rowPost}/post/`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        notice("Row posted to ledger.");
+        await openScan(scanId);
+        await loadRoznamchaPosted();
+      };
+    });
+  }
+
+  async function saveScan(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const created = await api("/api/v1/roznamcha/scans/", {
+      method: "POST",
+      body: formData,
+    });
+    notice("Upload complete.");
+    await loadScans();
+    await openScan(created.id);
+  }
+
+  async function saveStockEntry(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const payload = {
+      supplier_id: Number(formData.get("supplier_id")),
+      purchase_date: formData.get("purchase_date"),
+      invoice_number: formData.get("invoice_number") || "",
+      notes: formData.get("notes") || "",
+      lines: [
+        {
+          item_id: Number(formData.get("item_id")),
+          quantity: formData.get("quantity"),
+          unit_cost: formData.get("unit_cost"),
+        },
+      ],
+    };
+    await api("/api/v1/purchases/", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    notice("Stock entry saved.");
+    event.currentTarget.reset();
+    $("stock-date").value = new Date().toISOString().slice(0, 10);
+    await loadStockLists();
+  }
+
+  async function loadStockLists() {
+    const [itemsPayload, movementPayload] = await Promise.all([
+      api("/api/v1/inventory/items/"),
+      api("/api/v1/inventory/stock-movements/"),
+    ]);
+    renderTable(
+      "stock-list",
+      [
+        { label: "SKU", render: (row) => row.sku },
+        { label: "Item", render: (row) => `${row.name_en} ${row.name_ur || ""}`.trim() },
+        { label: "Unit", render: (row) => row.unit },
+        { label: "Current stock", render: (row) => row.current_stock },
+        { label: "Reorder level", render: (row) => row.reorder_level },
+      ],
+      itemsPayload.results || [],
+    );
+    renderTable(
+      "stock-movements",
+      [
+        { label: "ID", render: (row) => row.id },
+        { label: "Item ID", render: (row) => row.item_id },
+        { label: "Type", render: (row) => row.movement_type },
+        { label: "Quantity", render: (row) => row.quantity },
+        { label: "Notes", render: (row) => row.notes || "" },
+        { label: "Time", render: (row) => row.created_at },
+      ],
+      (movementPayload.results || []).slice(0, 100),
+    );
+  }
+
+  async function saveStaffEntry(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const payload = {
+      employee_id: Number(formData.get("employee_id")),
+      transaction_date: formData.get("transaction_date"),
+      balance_side: formData.get("balance_side"),
+      effect: formData.get("effect"),
+      entry_type: formData.get("entry_type"),
+      amount: formData.get("amount"),
+      description_ur: formData.get("description_ur") || "",
+      description_en: formData.get("description_en") || "",
+      reference: formData.get("reference") || "",
+    };
+    await api("/api/v1/workforce/employee-ledger/", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    notice("Staff entry saved.");
+    event.currentTarget.reset();
+    $("staff-date").value = new Date().toISOString().slice(0, 10);
+    await loadStaffLedger();
+  }
+
+  async function loadStaffLedger() {
+    const payload = await api("/api/v1/workforce/employee-ledger/");
+    renderTable(
+      "staff-ledger-list",
+      [
+        { label: "Date", render: (row) => row.transaction_date },
+        { label: "Employee", render: (row) => row.employee_code },
+        { label: "Type", render: (row) => row.entry_type },
+        { label: "Balance side", render: (row) => row.balance_side },
+        { label: "Effect", render: (row) => row.effect },
+        { label: "Amount", render: (row) => formatMoney(row.amount) },
+        { label: "Urdu description", render: (row) => row.description_ur || "" },
+        { label: "Reference", render: (row) => row.reference || "" },
+      ],
+      payload.results || [],
+    );
+  }
+
+  function setLanguage(next) {
+    language = next;
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === "ur" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-en][data-ur]").forEach((node) => {
+      node.textContent = node.dataset[next];
+    });
+    $("lang-en").classList.toggle("active", next === "en");
+    $("lang-ur").classList.toggle("active", next === "ur");
+  }
+
+  function bindTabs() {
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.onclick = async () => {
+        document.querySelectorAll(".tab,.panel").forEach((node) => node.classList.remove("active"));
+        button.classList.add("active");
+        $(button.dataset.panel).classList.add("active");
+        if (button.dataset.panel === "roznamcha") {
+          await Promise.all([loadScans(), loadRoznamchaPosted()]);
+        } else if (button.dataset.panel === "stock") {
+          await loadStockLists();
+        } else if (button.dataset.panel === "staff") {
+          await loadStaffLedger();
+        }
+      };
+    });
+  }
+
+  async function init() {
+    $("scan-upload").onsubmit = saveScan;
+    $("stock-purchase-form").onsubmit = saveStockEntry;
+    $("staff-ledger-form").onsubmit = saveStaffEntry;
+    $("lang-en").onclick = () => setLanguage("en");
+    $("lang-ur").onclick = () => setLanguage("ur");
+    $("refresh-scans").onclick = () => loadScans();
+    $("stock-date").value = new Date().toISOString().slice(0, 10);
+    $("staff-date").value = new Date().toISOString().slice(0, 10);
+    bindTabs();
+    await Promise.all([loadCashAccounts(), loadSuppliersAndItems(), loadEmployees()]);
+    await Promise.all([loadScans(), loadRoznamchaPosted()]);
+  }
+
+  init().catch((error) => notice(error.message));
 })();
