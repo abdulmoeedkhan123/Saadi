@@ -33,6 +33,20 @@ sudo apt-get install -y tesseract-ocr tesseract-ocr-urd
 `ROZNAMCHA_OCR_MODEL` is intentionally kept for future cloud providers (OpenAI/Mistral/Google/Azure/AWS) so UI/config does not need redesign later.
 For Urdu-to-English descriptions in extracted rows, the current local setup uses `deep-translator` with Google Translate (`ROZNAMCHA_TRANSLATE_PROVIDER=google`). Set to `none` to disable translation.
 
+## Manual dictionary-first layer
+
+The OCR pipeline now checks a curated dictionary before machine translation:
+
+- File: `roznamcha/term_dictionary.json`
+- Size: 500 Urdu farm terms (Kasur/Punjab practical usage focus)
+- Matcher: `roznamcha/term_dictionary.py`
+
+If a row description matches a dictionary term or alias, the pipeline uses:
+- curated `term_en` translation
+- curated `entry_type` (income/expense) when available
+
+Unknown terms still pass through the translation/model layer.
+
 ## API
 
 Upload a page:

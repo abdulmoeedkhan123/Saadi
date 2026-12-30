@@ -12,9 +12,12 @@ import re
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
+
+from roznamcha.term_dictionary import lookup_term
 
 _PADDLE_OCR_ENGINE = None
 _NUMBER_PATTERN = re.compile(r"(?<!\d)(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)")
@@ -23,6 +26,8 @@ _EXPENSE_HINTS = ("خرچ", "اخراجات", "ادائیگی", "expense", "dies
 _INCOME_HINTS = ("آمدن", "وصولی", "فروخت", "income", "sale", "milk")
 _HEADER_HINTS = ("کل", "total", "balance", "page", "تاریخ", "تفصیل", "رقم")
 _TRANSLATION_CACHE = {}
+_URDU_CHARS_RE = re.compile(r"[\u0600-\u06FF]")
+_DIGIT_RE = re.compile(r"[0-9٠-٩۰-۹]")
 
 
 def _validate_scan_image(scan):
@@ -103,15 +108,19 @@ def _extract_rows(lines, register_date, page_type, confidence_map=None):
         description = text
         if amount_match:
             description = (text[:amount_match.start()] + text[amount_match.end():]).strip() or text
+        mapped = lookup_term(description)
         line_type = _line_entry_type(text)
-        if line_type == "unknown" and page_type in {"income", "expense"}:
+        if mapped and mapped.get("entry_type") in {"income", "expense"}:
+            line_type = mapped["entry_type"]
+        elif line_type == "unknown" and page_type in {"income", "expense"}:
             line_type = page_type
+        description_en = mapped["term_en"] if mapped and mapped.get("term_en") else _translate_urdu_to_english(description)
         rows.append(
             {
                 "transaction_date": register_date,
                 "entry_type": line_type,
                 "description_ur": description,
-                "description_en": _translate_urdu_to_english(description),
+                "description_en": description_en,
                 "amount": amount,
                 "raw_text": text,
                 "confidence": confidence_map.get(text) if confidence_map else None,
@@ -227,15 +236,25 @@ def _extract_with_tesseract(scan):
     binary = getattr(settings, "ROZNAMCHA_TESSERACT_BINARY", "tesseract")
     language = getattr(settings, "ROZNAMCHA_TESSERACT_LANG", "urd+eng")
     image_path, temp_path = _scan_local_path(scan)
+    generated_variants = []
     try:
-        command = [binary, image_path, "stdout", "-l", language, "--psm", "6"]
-        result = subprocess.run(
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=False,
-            text=True,
-        )
+        generated_variants = _build_tesseract_variants(image_path)
+        best_text = ""
+        best_score = float("-inf")
+        for variant_path in generated_variants:
+            for psm in ("6", "4", "11"):
+                text, stderr, returncode = _run_tesseract(binary, language, variant_path, psm)
+                if returncode != 0:
+                    continue
+                score = _score_ocr_text(text)
+                if score > best_score:
+                    best_score = score
+                    best_text = text
+        if not best_text.strip():
+            _, stderr, returncode = _run_tesseract(binary, language, image_path, "6")
+            if returncode != 0:
+                raise ValueError(stderr.strip() or "Tesseract OCR failed.")
+        raw_text = (best_text or "").strip()
     except FileNotFoundError as error:
         raise ImproperlyConfigured(
             "Tesseract binary is not installed. Install tesseract and Urdu language pack."
@@ -243,10 +262,9 @@ def _extract_with_tesseract(scan):
     finally:
         if temp_path and os.path.exists(temp_path):
             os.unlink(temp_path)
-    if result.returncode != 0:
-        stderr = result.stderr.strip() or "Tesseract OCR failed."
-        raise ValueError(stderr)
-    raw_text = result.stdout.strip()
+        for candidate in generated_variants:
+            if candidate != image_path and os.path.exists(candidate):
+                os.unlink(candidate)
     lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
     register_date = _extract_register_date(raw_text)
     page_type = _infer_page_type(lines)
@@ -257,6 +275,61 @@ def _extract_with_tesseract(scan):
         "raw_text": raw_text,
         "rows": rows,
     }
+
+
+def _run_tesseract(binary, language, image_path, psm):
+    command = [
+        binary,
+        image_path,
+        "stdout",
+        "-l",
+        language,
+        "--oem",
+        "1",
+        "--psm",
+        psm,
+    ]
+    result = subprocess.run(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+        text=True,
+    )
+    return result.stdout, result.stderr, result.returncode
+
+
+def _score_ocr_text(text):
+    if not text:
+        return float("-inf")
+    urdu_chars = len(_URDU_CHARS_RE.findall(text))
+    digits = len(_DIGIT_RE.findall(text))
+    lines = len([line for line in text.splitlines() if line.strip()])
+    return (urdu_chars * 3) + digits + (lines * 2)
+
+
+def _build_tesseract_variants(image_path):
+    variants = [image_path]
+    try:
+        from PIL import Image, ImageOps  # pylint: disable=import-outside-toplevel
+    except ImportError as error:
+        raise ImproperlyConfigured(
+            "Pillow is required for OCR preprocessing. Install with: pip install Pillow"
+        ) from error
+    original = Image.open(image_path)
+    grayscale = ImageOps.autocontrast(original.convert("L"))
+    thresholded = grayscale.point(lambda px: 255 if px > 150 else 0)
+    base_variants = [grayscale, thresholded]
+    for base in base_variants:
+        upscaled = base.resize((base.width * 2, base.height * 2))
+        for angle in (0, 90, 180, 270):
+            candidate = upscaled if angle == 0 else upscaled.rotate(angle, expand=True)
+            temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".png")
+            temp_path = Path(temp_file.name)
+            temp_file.close()
+            candidate.save(temp_path, format="PNG")
+            variants.append(str(temp_path))
+    return variants
 
 
 def _extract_with_provider(scan, provider):

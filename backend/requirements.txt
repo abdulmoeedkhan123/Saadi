@@ -7,3 +7,4 @@ google-auth[requests]>=2.0,<3.0
 openai>=1.68.0,<3.0.0
 paddleocr>=2.8.1
 deep-translator>=1.11.4
+Pillow>=10.0.0

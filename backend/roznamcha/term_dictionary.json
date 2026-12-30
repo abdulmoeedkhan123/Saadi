@@ -1,0 +1,4502 @@
+[
+  {
+    "term_ur": "ڈیزل",
+    "term_en": "Diesel",
+    "entry_type": "expense",
+    "category": "fuel",
+    "aliases": [
+      "ڈیزل"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول",
+    "term_en": "Petrol",
+    "entry_type": "expense",
+    "category": "fuel",
+    "aliases": [
+      "پیٹرول"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل",
+    "term_en": "Engine oil",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "موبلآئل"
+    ]
+  },
+  {
+    "term_ur": "گریس",
+    "term_en": "Grease",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "گریس"
+    ]
+  },
+  {
+    "term_ur": "مزدوری",
+    "term_en": "Labor wages",
+    "entry_type": "expense",
+    "category": "staff",
+    "aliases": [
+      "مزدوری"
+    ]
+  },
+  {
+    "term_ur": "یومیہ مزدوری",
+    "term_en": "Daily wages",
+    "entry_type": "expense",
+    "category": "staff",
+    "aliases": [
+      "یومیہمزدوری"
+    ]
+  },
+  {
+    "term_ur": "تنخواہ",
+    "term_en": "Salary",
+    "entry_type": "expense",
+    "category": "staff",
+    "aliases": [
+      "تنخواہ"
+    ]
+  },
+  {
+    "term_ur": "ایڈوانس تنخواہ",
+    "term_en": "Salary advance",
+    "entry_type": "expense",
+    "category": "staff",
+    "aliases": [
+      "ایڈوانستنخواہ"
+    ]
+  },
+  {
+    "term_ur": "ادھار تنخواہ",
+    "term_en": "Salary payable",
+    "entry_type": "expense",
+    "category": "staff",
+    "aliases": [
+      "ادھارتنخواہ"
+    ]
+  },
+  {
+    "term_ur": "چارہ",
+    "term_en": "Feed",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "چارہ"
+    ]
+  },
+  {
+    "term_ur": "ونڈا",
+    "term_en": "Concentrate feed",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "ونڈا"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ",
+    "term_en": "Wheat straw",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "بھوسہ"
+    ]
+  },
+  {
+    "term_ur": "توڑی",
+    "term_en": "Chopped straw",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "توڑی"
+    ]
+  },
+  {
+    "term_ur": "سلج",
+    "term_en": "Silage",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "سلج"
+    ]
+  },
+  {
+    "term_ur": "کھل",
+    "term_en": "Oil cake feed",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "کھل"
+    ]
+  },
+  {
+    "term_ur": "نمک لِک",
+    "term_en": "Salt lick",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "نمکلِک"
+    ]
+  },
+  {
+    "term_ur": "منرل مکسچر",
+    "term_en": "Mineral mixture",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "منرلمکسچر"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری خرچ",
+    "term_en": "Veterinary expense",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "ویٹرنریخرچ"
+    ]
+  },
+  {
+    "term_ur": "دوائی",
+    "term_en": "Medicine",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "دوائی"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن",
+    "term_en": "Injection",
+    "entry_type": "expense",
+    "category": "livestock",
+    "aliases": [
+      "انجیکشن"
+    ]
+  },
+  {
+    "term_ur": "بیج",
+    "term_en": "Seed",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "بیج"
+    ]
+  },
+  {
+    "term_ur": "کھاد",
+    "term_en": "Fertilizer",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "کھاد"
+    ]
+  },
+  {
+    "term_ur": "یوریا",
+    "term_en": "Urea fertilizer",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "یوریا"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی",
+    "term_en": "DAP fertilizer",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "ڈیاےپی"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش",
+    "term_en": "Potash fertilizer",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "پوٹاش"
+    ]
+  },
+  {
+    "term_ur": "زنک",
+    "term_en": "Zinc fertilizer",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "زنک"
+    ]
+  },
+  {
+    "term_ur": "سپرے",
+    "term_en": "Spray",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "سپرے"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر",
+    "term_en": "Pesticide",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "زرعیزہر"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش",
+    "term_en": "Fungicide",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "فنگسکش"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار",
+    "term_en": "Herbicide",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "جڑیبوٹیمار"
+    ]
+  },
+  {
+    "term_ur": "ٹیوب ویل بجلی",
+    "term_en": "Tube well electricity",
+    "entry_type": "expense",
+    "category": "utilities",
+    "aliases": [
+      "ٹیوبویلبجلی"
+    ]
+  },
+  {
+    "term_ur": "ٹیوب ویل مرمت",
+    "term_en": "Tube well repair",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "ٹیوبویلمرمت"
+    ]
+  },
+  {
+    "term_ur": "بورنگ خرچ",
+    "term_en": "Boring expense",
+    "entry_type": "expense",
+    "category": "utilities",
+    "aliases": [
+      "بورنگخرچ"
+    ]
+  },
+  {
+    "term_ur": "پانی لگانے کا خرچ",
+    "term_en": "Irrigation expense",
+    "entry_type": "expense",
+    "category": "crop",
+    "aliases": [
+      "پانیلگانےکاخرچ"
+    ]
+  },
+  {
+    "term_ur": "ٹرالی کرایہ",
+    "term_en": "Trolley rent",
+    "entry_type": "expense",
+    "category": "transport",
+    "aliases": [
+      "ٹرالیکرایہ"
+    ]
+  },
+  {
+    "term_ur": "ٹرانسپورٹ",
+    "term_en": "Transport",
+    "entry_type": "expense",
+    "category": "transport",
+    "aliases": [
+      "ٹرانسپورٹ"
+    ]
+  },
+  {
+    "term_ur": "مرمت",
+    "term_en": "Repair",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "مرمت"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس",
+    "term_en": "Spare parts",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "اسپیئرپارٹس"
+    ]
+  },
+  {
+    "term_ur": "ٹائر",
+    "term_en": "Tyres",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "ٹائر"
+    ]
+  },
+  {
+    "term_ur": "بیلٹ",
+    "term_en": "Belt",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "بیلٹ"
+    ]
+  },
+  {
+    "term_ur": "بیٹری",
+    "term_en": "Battery",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "بیٹری"
+    ]
+  },
+  {
+    "term_ur": "فلٹر",
+    "term_en": "Filter",
+    "entry_type": "expense",
+    "category": "machinery",
+    "aliases": [
+      "فلٹر"
+    ]
+  },
+  {
+    "term_ur": "اکاؤنٹ خرچ",
+    "term_en": "Administrative expense",
+    "entry_type": "expense",
+    "category": "admin",
+    "aliases": [
+      "اکاؤنٹخرچ"
+    ]
+  },
+  {
+    "term_ur": "فون بل",
+    "term_en": "Phone bill",
+    "entry_type": "expense",
+    "category": "utilities",
+    "aliases": [
+      "فونبل"
+    ]
+  },
+  {
+    "term_ur": "انٹرنیٹ بل",
+    "term_en": "Internet bill",
+    "entry_type": "expense",
+    "category": "utilities",
+    "aliases": [
+      "انٹرنیٹبل"
+    ]
+  },
+  {
+    "term_ur": "گھریلو خرچ",
+    "term_en": "Household expense",
+    "entry_type": "expense",
+    "category": "admin",
+    "aliases": [
+      "گھریلوخرچ"
+    ]
+  },
+  {
+    "term_ur": "چائے پانی",
+    "term_en": "Tea and refreshments",
+    "entry_type": "expense",
+    "category": "admin",
+    "aliases": [
+      "چائےپانی"
+    ]
+  },
+  {
+    "term_ur": "مہمان داری",
+    "term_en": "Hospitality expense",
+    "entry_type": "expense",
+    "category": "admin",
+    "aliases": [
+      "مہمانداری"
+    ]
+  },
+  {
+    "term_ur": "مارکیٹ فیس",
+    "term_en": "Market fee",
+    "entry_type": "expense",
+    "category": "admin",
+    "aliases": [
+      "مارکیٹفیس"
+    ]
+  },
+  {
+    "term_ur": "وزن کرایہ",
+    "term_en": "Weighing charges",
+    "entry_type": "expense",
+    "category": "admin",
+    "aliases": [
+      "وزنکرایہ"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت",
+    "term_en": "Milk sale",
+    "entry_type": "income",
+    "category": "livestock",
+    "aliases": [
+      "دودھ  سیل"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت",
+    "term_en": "Silage sale",
+    "entry_type": "income",
+    "category": "silage",
+    "aliases": [
+      "سلج  سیل"
+    ]
+  },
+  {
+    "term_ur": "گائے فروخت",
+    "term_en": "Cow sale",
+    "entry_type": "income",
+    "category": "livestock",
+    "aliases": [
+      "گائے  سیل"
+    ]
+  },
+  {
+    "term_ur": "بھینس فروخت",
+    "term_en": "Buffalo sale",
+    "entry_type": "income",
+    "category": "livestock",
+    "aliases": [
+      "بھینس  سیل"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا فروخت",
+    "term_en": "Calf sale",
+    "entry_type": "income",
+    "category": "livestock",
+    "aliases": [
+      "بچھڑا  سیل"
+    ]
+  },
+  {
+    "term_ur": "کھاد فروخت",
+    "term_en": "Manure sale",
+    "entry_type": "income",
+    "category": "livestock",
+    "aliases": [
+      "کھاد  سیل"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت",
+    "term_en": "Wheat sale",
+    "entry_type": "income",
+    "category": "crop",
+    "aliases": [
+      "گندم  سیل"
+    ]
+  },
+  {
+    "term_ur": "مکئی فروخت",
+    "term_en": "Maize sale",
+    "entry_type": "income",
+    "category": "crop",
+    "aliases": [
+      "مکئی  سیل"
+    ]
+  },
+  {
+    "term_ur": "چاول فروخت",
+    "term_en": "Rice sale",
+    "entry_type": "income",
+    "category": "crop",
+    "aliases": [
+      "چاول  سیل"
+    ]
+  },
+  {
+    "term_ur": "سبزی فروخت",
+    "term_en": "Vegetable sale",
+    "entry_type": "income",
+    "category": "crop",
+    "aliases": [
+      "سبزی  سیل"
+    ]
+  },
+  {
+    "term_ur": "چارہ فروخت",
+    "term_en": "Fodder sale",
+    "entry_type": "income",
+    "category": "crop",
+    "aliases": [
+      "چارہ  سیل"
+    ]
+  },
+  {
+    "term_ur": "ادھار وصولی",
+    "term_en": "Receivable collection",
+    "entry_type": "income",
+    "category": "finance",
+    "aliases": [
+      "ادھار وصولی"
+    ]
+  },
+  {
+    "term_ur": "کرایہ وصولی",
+    "term_en": "Rent received",
+    "entry_type": "income",
+    "category": "finance",
+    "aliases": [
+      "کرایہ وصولی"
+    ]
+  },
+  {
+    "term_ur": "واپسی رقم",
+    "term_en": "Refund received",
+    "entry_type": "income",
+    "category": "finance",
+    "aliases": [
+      "واپسی رقم"
+    ]
+  },
+  {
+    "term_ur": "بونس وصول",
+    "term_en": "Bonus received",
+    "entry_type": "income",
+    "category": "finance",
+    "aliases": [
+      "بونس وصول"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرید",
+    "term_en": "ڈیزل خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل ادائیگی",
+    "term_en": "ڈیزل ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ",
+    "term_en": "ڈیزل خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل بقایا",
+    "term_en": "ڈیزل بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل کیش ادائیگی",
+    "term_en": "ڈیزل کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل ادھار خرید",
+    "term_en": "ڈیزل ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل جزوی ادائیگی",
+    "term_en": "ڈیزل جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل فوری ادائیگی",
+    "term_en": "ڈیزل فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل ماہانہ ادائیگی",
+    "term_en": "ڈیزل ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل مرمت بل",
+    "term_en": "ڈیزل مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈیزل مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرید",
+    "term_en": "پیٹرول خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول ادائیگی",
+    "term_en": "پیٹرول ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ",
+    "term_en": "پیٹرول خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول بقایا",
+    "term_en": "پیٹرول بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول کیش ادائیگی",
+    "term_en": "پیٹرول کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول ادھار خرید",
+    "term_en": "پیٹرول ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول جزوی ادائیگی",
+    "term_en": "پیٹرول جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول فوری ادائیگی",
+    "term_en": "پیٹرول فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول ماہانہ ادائیگی",
+    "term_en": "پیٹرول ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول مرمت بل",
+    "term_en": "پیٹرول مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پیٹرول مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرید",
+    "term_en": "موبل آئل خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل ادائیگی",
+    "term_en": "موبل آئل ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ",
+    "term_en": "موبل آئل خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل بقایا",
+    "term_en": "موبل آئل بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل کیش ادائیگی",
+    "term_en": "موبل آئل کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل ادھار خرید",
+    "term_en": "موبل آئل ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل جزوی ادائیگی",
+    "term_en": "موبل آئل جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل فوری ادائیگی",
+    "term_en": "موبل آئل فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل ماہانہ ادائیگی",
+    "term_en": "موبل آئل ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل مرمت بل",
+    "term_en": "موبل آئل مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "موبل آئل مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس خرید",
+    "term_en": "گریس خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس ادائیگی",
+    "term_en": "گریس ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ",
+    "term_en": "گریس خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس بقایا",
+    "term_en": "گریس بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس کیش ادائیگی",
+    "term_en": "گریس کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس ادھار خرید",
+    "term_en": "گریس ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس جزوی ادائیگی",
+    "term_en": "گریس جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس فوری ادائیگی",
+    "term_en": "گریس فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس ماہانہ ادائیگی",
+    "term_en": "گریس ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "گریس مرمت بل",
+    "term_en": "گریس مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "گریس مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرید",
+    "term_en": "مرمت خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت ادائیگی",
+    "term_en": "مرمت ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ",
+    "term_en": "مرمت خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت بقایا",
+    "term_en": "مرمت بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت کیش ادائیگی",
+    "term_en": "مرمت کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت ادھار خرید",
+    "term_en": "مرمت ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت جزوی ادائیگی",
+    "term_en": "مرمت جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت فوری ادائیگی",
+    "term_en": "مرمت فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت ماہانہ ادائیگی",
+    "term_en": "مرمت ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "مرمت مرمت بل",
+    "term_en": "مرمت مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "مرمت مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس خرید",
+    "term_en": "اسپیئر پارٹس خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس ادائیگی",
+    "term_en": "اسپیئر پارٹس ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس خرچ",
+    "term_en": "اسپیئر پارٹس خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس بقایا",
+    "term_en": "اسپیئر پارٹس بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس کیش ادائیگی",
+    "term_en": "اسپیئر پارٹس کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس ادھار خرید",
+    "term_en": "اسپیئر پارٹس ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس جزوی ادائیگی",
+    "term_en": "اسپیئر پارٹس جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس فوری ادائیگی",
+    "term_en": "اسپیئر پارٹس فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس ماہانہ ادائیگی",
+    "term_en": "اسپیئر پارٹس ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسپیئر پارٹس مرمت بل",
+    "term_en": "اسپیئر پارٹس مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "اسپیئر پارٹس مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد خرید",
+    "term_en": "کھاد خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد ادائیگی",
+    "term_en": "کھاد ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد خرچ",
+    "term_en": "کھاد خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد بقایا",
+    "term_en": "کھاد بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد کیش ادائیگی",
+    "term_en": "کھاد کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد ادھار خرید",
+    "term_en": "کھاد ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد جزوی ادائیگی",
+    "term_en": "کھاد جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد فوری ادائیگی",
+    "term_en": "کھاد فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد ماہانہ ادائیگی",
+    "term_en": "کھاد ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد مرمت بل",
+    "term_en": "کھاد مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھاد مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا خرید",
+    "term_en": "یوریا خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا ادائیگی",
+    "term_en": "یوریا ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا خرچ",
+    "term_en": "یوریا خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا بقایا",
+    "term_en": "یوریا بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا کیش ادائیگی",
+    "term_en": "یوریا کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا ادھار خرید",
+    "term_en": "یوریا ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا جزوی ادائیگی",
+    "term_en": "یوریا جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا فوری ادائیگی",
+    "term_en": "یوریا فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا ماہانہ ادائیگی",
+    "term_en": "یوریا ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "یوریا مرمت بل",
+    "term_en": "یوریا مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "یوریا مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی خرید",
+    "term_en": "ڈی اے پی خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی ادائیگی",
+    "term_en": "ڈی اے پی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی خرچ",
+    "term_en": "ڈی اے پی خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی بقایا",
+    "term_en": "ڈی اے پی بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی کیش ادائیگی",
+    "term_en": "ڈی اے پی کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی ادھار خرید",
+    "term_en": "ڈی اے پی ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی جزوی ادائیگی",
+    "term_en": "ڈی اے پی جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی فوری ادائیگی",
+    "term_en": "ڈی اے پی فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی ماہانہ ادائیگی",
+    "term_en": "ڈی اے پی ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈی اے پی مرمت بل",
+    "term_en": "ڈی اے پی مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ڈی اے پی مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش خرید",
+    "term_en": "پوٹاش خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش ادائیگی",
+    "term_en": "پوٹاش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش خرچ",
+    "term_en": "پوٹاش خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش بقایا",
+    "term_en": "پوٹاش بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش کیش ادائیگی",
+    "term_en": "پوٹاش کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش ادھار خرید",
+    "term_en": "پوٹاش ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش جزوی ادائیگی",
+    "term_en": "پوٹاش جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش فوری ادائیگی",
+    "term_en": "پوٹاش فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش ماہانہ ادائیگی",
+    "term_en": "پوٹاش ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "پوٹاش مرمت بل",
+    "term_en": "پوٹاش مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پوٹاش مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج خرید",
+    "term_en": "بیج خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج ادائیگی",
+    "term_en": "بیج ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج خرچ",
+    "term_en": "بیج خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج بقایا",
+    "term_en": "بیج بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج کیش ادائیگی",
+    "term_en": "بیج کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج ادھار خرید",
+    "term_en": "بیج ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج جزوی ادائیگی",
+    "term_en": "بیج جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج فوری ادائیگی",
+    "term_en": "بیج فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج ماہانہ ادائیگی",
+    "term_en": "بیج ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بیج مرمت بل",
+    "term_en": "بیج مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بیج مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے خرید",
+    "term_en": "سپرے خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے ادائیگی",
+    "term_en": "سپرے ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے خرچ",
+    "term_en": "سپرے خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے بقایا",
+    "term_en": "سپرے بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے کیش ادائیگی",
+    "term_en": "سپرے کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے ادھار خرید",
+    "term_en": "سپرے ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے جزوی ادائیگی",
+    "term_en": "سپرے جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے فوری ادائیگی",
+    "term_en": "سپرے فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے ماہانہ ادائیگی",
+    "term_en": "سپرے ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سپرے مرمت بل",
+    "term_en": "سپرے مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سپرے مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر خرید",
+    "term_en": "زرعی زہر خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر ادائیگی",
+    "term_en": "زرعی زہر ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر خرچ",
+    "term_en": "زرعی زہر خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر بقایا",
+    "term_en": "زرعی زہر بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر کیش ادائیگی",
+    "term_en": "زرعی زہر کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر ادھار خرید",
+    "term_en": "زرعی زہر ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر جزوی ادائیگی",
+    "term_en": "زرعی زہر جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر فوری ادائیگی",
+    "term_en": "زرعی زہر فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر ماہانہ ادائیگی",
+    "term_en": "زرعی زہر ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "زرعی زہر مرمت بل",
+    "term_en": "زرعی زہر مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "زرعی زہر مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش خرید",
+    "term_en": "فنگس کش خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش ادائیگی",
+    "term_en": "فنگس کش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش خرچ",
+    "term_en": "فنگس کش خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش بقایا",
+    "term_en": "فنگس کش بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش کیش ادائیگی",
+    "term_en": "فنگس کش کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش ادھار خرید",
+    "term_en": "فنگس کش ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش جزوی ادائیگی",
+    "term_en": "فنگس کش جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش فوری ادائیگی",
+    "term_en": "فنگس کش فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش ماہانہ ادائیگی",
+    "term_en": "فنگس کش ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "فنگس کش مرمت بل",
+    "term_en": "فنگس کش مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "فنگس کش مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار خرید",
+    "term_en": "جڑی بوٹی مار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار ادائیگی",
+    "term_en": "جڑی بوٹی مار ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار خرچ",
+    "term_en": "جڑی بوٹی مار خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار بقایا",
+    "term_en": "جڑی بوٹی مار بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار کیش ادائیگی",
+    "term_en": "جڑی بوٹی مار کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار ادھار خرید",
+    "term_en": "جڑی بوٹی مار ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار جزوی ادائیگی",
+    "term_en": "جڑی بوٹی مار جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار فوری ادائیگی",
+    "term_en": "جڑی بوٹی مار فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار ماہانہ ادائیگی",
+    "term_en": "جڑی بوٹی مار ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "جڑی بوٹی مار مرمت بل",
+    "term_en": "جڑی بوٹی مار مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "جڑی بوٹی مار مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ خرید",
+    "term_en": "چارہ خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ ادائیگی",
+    "term_en": "چارہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ خرچ",
+    "term_en": "چارہ خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ بقایا",
+    "term_en": "چارہ بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ کیش ادائیگی",
+    "term_en": "چارہ کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ ادھار خرید",
+    "term_en": "چارہ ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ جزوی ادائیگی",
+    "term_en": "چارہ جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ فوری ادائیگی",
+    "term_en": "چارہ فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ ماہانہ ادائیگی",
+    "term_en": "چارہ ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ مرمت بل",
+    "term_en": "چارہ مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چارہ مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا خرید",
+    "term_en": "ونڈا خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا ادائیگی",
+    "term_en": "ونڈا ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا خرچ",
+    "term_en": "ونڈا خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا بقایا",
+    "term_en": "ونڈا بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا کیش ادائیگی",
+    "term_en": "ونڈا کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا ادھار خرید",
+    "term_en": "ونڈا ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا جزوی ادائیگی",
+    "term_en": "ونڈا جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا فوری ادائیگی",
+    "term_en": "ونڈا فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا ماہانہ ادائیگی",
+    "term_en": "ونڈا ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ونڈا مرمت بل",
+    "term_en": "ونڈا مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ونڈا مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ خرید",
+    "term_en": "بھوسہ خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ ادائیگی",
+    "term_en": "بھوسہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ خرچ",
+    "term_en": "بھوسہ خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ بقایا",
+    "term_en": "بھوسہ بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ کیش ادائیگی",
+    "term_en": "بھوسہ کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ ادھار خرید",
+    "term_en": "بھوسہ ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ جزوی ادائیگی",
+    "term_en": "بھوسہ جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ فوری ادائیگی",
+    "term_en": "بھوسہ فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ ماہانہ ادائیگی",
+    "term_en": "بھوسہ ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھوسہ مرمت بل",
+    "term_en": "بھوسہ مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بھوسہ مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی خرید",
+    "term_en": "توڑی خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی ادائیگی",
+    "term_en": "توڑی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی خرچ",
+    "term_en": "توڑی خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی بقایا",
+    "term_en": "توڑی بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی کیش ادائیگی",
+    "term_en": "توڑی کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی ادھار خرید",
+    "term_en": "توڑی ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی جزوی ادائیگی",
+    "term_en": "توڑی جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی فوری ادائیگی",
+    "term_en": "توڑی فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی ماہانہ ادائیگی",
+    "term_en": "توڑی ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "توڑی مرمت بل",
+    "term_en": "توڑی مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "توڑی مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج خرید",
+    "term_en": "سلج خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج ادائیگی",
+    "term_en": "سلج ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج خرچ",
+    "term_en": "سلج خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج بقایا",
+    "term_en": "سلج بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج کیش ادائیگی",
+    "term_en": "سلج کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج ادھار خرید",
+    "term_en": "سلج ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج جزوی ادائیگی",
+    "term_en": "سلج جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج فوری ادائیگی",
+    "term_en": "سلج فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج ماہانہ ادائیگی",
+    "term_en": "سلج ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج مرمت بل",
+    "term_en": "سلج مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سلج مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی خرید",
+    "term_en": "دوائی خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی ادائیگی",
+    "term_en": "دوائی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی خرچ",
+    "term_en": "دوائی خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی بقایا",
+    "term_en": "دوائی بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی کیش ادائیگی",
+    "term_en": "دوائی کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی ادھار خرید",
+    "term_en": "دوائی ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی جزوی ادائیگی",
+    "term_en": "دوائی جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی فوری ادائیگی",
+    "term_en": "دوائی فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی ماہانہ ادائیگی",
+    "term_en": "دوائی ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "دوائی مرمت بل",
+    "term_en": "دوائی مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دوائی مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن خرید",
+    "term_en": "انجیکشن خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن ادائیگی",
+    "term_en": "انجیکشن ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن خرچ",
+    "term_en": "انجیکشن خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن بقایا",
+    "term_en": "انجیکشن بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن کیش ادائیگی",
+    "term_en": "انجیکشن کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن ادھار خرید",
+    "term_en": "انجیکشن ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن جزوی ادائیگی",
+    "term_en": "انجیکشن جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن فوری ادائیگی",
+    "term_en": "انجیکشن فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن ماہانہ ادائیگی",
+    "term_en": "انجیکشن ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "انجیکشن مرمت بل",
+    "term_en": "انجیکشن مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "انجیکشن مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس خرید",
+    "term_en": "ویٹرنری فیس خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس ادائیگی",
+    "term_en": "ویٹرنری فیس ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس خرچ",
+    "term_en": "ویٹرنری فیس خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس بقایا",
+    "term_en": "ویٹرنری فیس بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس کیش ادائیگی",
+    "term_en": "ویٹرنری فیس کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس ادھار خرید",
+    "term_en": "ویٹرنری فیس ادھار خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس ادھار خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس جزوی ادائیگی",
+    "term_en": "ویٹرنری فیس جزوی ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس جزوی ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس فوری ادائیگی",
+    "term_en": "ویٹرنری فیس فوری ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس فوری ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس ماہانہ ادائیگی",
+    "term_en": "ویٹرنری فیس ماہانہ ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس ماہانہ ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "ویٹرنری فیس مرمت بل",
+    "term_en": "ویٹرنری فیس مرمت بل",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "ویٹرنری فیس مرمت بل قصور"
+    ]
+  },
+  {
+    "term_ur": "بجلی بل خرید",
+    "term_en": "بجلی بل خرید",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بجلی بل خرید قصور"
+    ]
+  },
+  {
+    "term_ur": "بجلی بل ادائیگی",
+    "term_en": "بجلی بل ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بجلی بل ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "بجلی بل خرچ",
+    "term_en": "بجلی بل خرچ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بجلی بل خرچ قصور"
+    ]
+  },
+  {
+    "term_ur": "بجلی بل بقایا",
+    "term_en": "بجلی بل بقایا",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بجلی بل بقایا قصور"
+    ]
+  },
+  {
+    "term_ur": "بجلی بل کیش ادائیگی",
+    "term_en": "بجلی بل کیش ادائیگی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بجلی بل کیش ادائیگی قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ وصولی",
+    "term_en": "دودھ وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ کیش وصولی",
+    "term_en": "دودھ کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ ادھار وصولی",
+    "term_en": "دودھ ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ جزوی وصولی",
+    "term_en": "دودھ جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ مکمل وصولی",
+    "term_en": "دودھ مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ بقایا وصولی",
+    "term_en": "دودھ بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ جمع",
+    "term_en": "دودھ جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ بینک میں جمع",
+    "term_en": "دودھ بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "دودھ آمدن",
+    "term_en": "دودھ آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج وصولی",
+    "term_en": "سلج وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج کیش وصولی",
+    "term_en": "سلج کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج ادھار وصولی",
+    "term_en": "سلج ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج جزوی وصولی",
+    "term_en": "سلج جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج مکمل وصولی",
+    "term_en": "سلج مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج بقایا وصولی",
+    "term_en": "سلج بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج جمع",
+    "term_en": "سلج جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج بینک میں جمع",
+    "term_en": "سلج بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "سلج آمدن",
+    "term_en": "سلج آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم وصولی",
+    "term_en": "گندم وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم کیش وصولی",
+    "term_en": "گندم کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم ادھار وصولی",
+    "term_en": "گندم ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم جزوی وصولی",
+    "term_en": "گندم جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم مکمل وصولی",
+    "term_en": "گندم مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم بقایا وصولی",
+    "term_en": "گندم بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم جمع",
+    "term_en": "گندم جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم بینک میں جمع",
+    "term_en": "گندم بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "گندم آمدن",
+    "term_en": "گندم آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی وصولی",
+    "term_en": "مکئی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی کیش وصولی",
+    "term_en": "مکئی کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی ادھار وصولی",
+    "term_en": "مکئی ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی جزوی وصولی",
+    "term_en": "مکئی جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی مکمل وصولی",
+    "term_en": "مکئی مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی بقایا وصولی",
+    "term_en": "مکئی بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی جمع",
+    "term_en": "مکئی جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی بینک میں جمع",
+    "term_en": "مکئی بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "مکئی آمدن",
+    "term_en": "مکئی آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "مکئی آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول وصولی",
+    "term_en": "چاول وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول کیش وصولی",
+    "term_en": "چاول کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول ادھار وصولی",
+    "term_en": "چاول ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول جزوی وصولی",
+    "term_en": "چاول جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول مکمل وصولی",
+    "term_en": "چاول مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول بقایا وصولی",
+    "term_en": "چاول بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول جمع",
+    "term_en": "چاول جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول بینک میں جمع",
+    "term_en": "چاول بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "چاول آمدن",
+    "term_en": "چاول آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چاول آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی وصولی",
+    "term_en": "سبزی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی کیش وصولی",
+    "term_en": "سبزی کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی ادھار وصولی",
+    "term_en": "سبزی ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی جزوی وصولی",
+    "term_en": "سبزی جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی مکمل وصولی",
+    "term_en": "سبزی مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی بقایا وصولی",
+    "term_en": "سبزی بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی جمع",
+    "term_en": "سبزی جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی بینک میں جمع",
+    "term_en": "سبزی بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "سبزی آمدن",
+    "term_en": "سبزی آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سبزی آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ وصولی",
+    "term_en": "چارہ وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ کیش وصولی",
+    "term_en": "چارہ کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ ادھار وصولی",
+    "term_en": "چارہ ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ جزوی وصولی",
+    "term_en": "چارہ جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ مکمل وصولی",
+    "term_en": "چارہ مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ بقایا وصولی",
+    "term_en": "چارہ بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ جمع",
+    "term_en": "چارہ جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ بینک میں جمع",
+    "term_en": "چارہ بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "چارہ آمدن",
+    "term_en": "چارہ آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "چارہ آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے وصولی",
+    "term_en": "گائے وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے کیش وصولی",
+    "term_en": "گائے کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے ادھار وصولی",
+    "term_en": "گائے ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے جزوی وصولی",
+    "term_en": "گائے جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے مکمل وصولی",
+    "term_en": "گائے مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے بقایا وصولی",
+    "term_en": "گائے بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے جمع",
+    "term_en": "گائے جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے بینک میں جمع",
+    "term_en": "گائے بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "گائے آمدن",
+    "term_en": "گائے آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گائے آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس وصولی",
+    "term_en": "بھینس وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس کیش وصولی",
+    "term_en": "بھینس کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس ادھار وصولی",
+    "term_en": "بھینس ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس جزوی وصولی",
+    "term_en": "بھینس جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس مکمل وصولی",
+    "term_en": "بھینس مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس بقایا وصولی",
+    "term_en": "بھینس بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس جمع",
+    "term_en": "بھینس جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس بینک میں جمع",
+    "term_en": "بھینس بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "بھینس آمدن",
+    "term_en": "بھینس آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بھینس آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا وصولی",
+    "term_en": "بچھڑا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا کیش وصولی",
+    "term_en": "بچھڑا کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا ادھار وصولی",
+    "term_en": "بچھڑا ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا جزوی وصولی",
+    "term_en": "بچھڑا جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا مکمل وصولی",
+    "term_en": "بچھڑا مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا بقایا وصولی",
+    "term_en": "بچھڑا بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا جمع",
+    "term_en": "بچھڑا جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا بینک میں جمع",
+    "term_en": "بچھڑا بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "بچھڑا آمدن",
+    "term_en": "بچھڑا آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "بچھڑا آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد وصولی",
+    "term_en": "کھاد وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد کیش وصولی",
+    "term_en": "کھاد کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد ادھار وصولی",
+    "term_en": "کھاد ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد جزوی وصولی",
+    "term_en": "کھاد جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد مکمل وصولی",
+    "term_en": "کھاد مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد بقایا وصولی",
+    "term_en": "کھاد بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد جمع",
+    "term_en": "کھاد جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد بینک میں جمع",
+    "term_en": "کھاد بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "کھاد آمدن",
+    "term_en": "کھاد آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "کھاد آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین فروخت",
+    "term_en": "پرانی مشین فروخت",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین فروخت قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین وصولی",
+    "term_en": "پرانی مشین وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین کیش وصولی",
+    "term_en": "پرانی مشین کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین ادھار وصولی",
+    "term_en": "پرانی مشین ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین جزوی وصولی",
+    "term_en": "پرانی مشین جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین مکمل وصولی",
+    "term_en": "پرانی مشین مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین بقایا وصولی",
+    "term_en": "پرانی مشین بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین جمع",
+    "term_en": "پرانی مشین جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین بینک میں جمع",
+    "term_en": "پرانی مشین بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "پرانی مشین آمدن",
+    "term_en": "پرانی مشین آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "پرانی مشین آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ فروخت",
+    "term_en": "اسکریپ فروخت",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ فروخت قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ وصولی",
+    "term_en": "اسکریپ وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ کیش وصولی",
+    "term_en": "اسکریپ کیش وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ کیش وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ ادھار وصولی",
+    "term_en": "اسکریپ ادھار وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ ادھار وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ جزوی وصولی",
+    "term_en": "اسکریپ جزوی وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ جزوی وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ مکمل وصولی",
+    "term_en": "اسکریپ مکمل وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ مکمل وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ بقایا وصولی",
+    "term_en": "اسکریپ بقایا وصولی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ بقایا وصولی قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ جمع",
+    "term_en": "اسکریپ جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ بینک میں جمع",
+    "term_en": "اسکریپ بینک میں جمع",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ بینک میں جمع قصور"
+    ]
+  },
+  {
+    "term_ur": "اسکریپ آمدن",
+    "term_en": "اسکریپ آمدن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "اسکریپ آمدن قصور"
+    ]
+  },
+  {
+    "term_ur": "ادھار فروخت",
+    "term_en": "ادھار فروخت",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "ادھار فروخت قصور"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ قصور",
+    "term_en": "ڈیزل expense قصور",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "قصور ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ چونیاں",
+    "term_en": "ڈیزل expense چونیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چونیاں ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ پتوکی",
+    "term_en": "ڈیزل expense پتوکی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پتوکی ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ کوٹ رادھا کشن",
+    "term_en": "ڈیزل expense کوٹ رادھا کشن",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کوٹ رادھا کشن ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ الہ آباد",
+    "term_en": "ڈیزل expense الہ آباد",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "الہ آباد ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ کھڈیاں",
+    "term_en": "ڈیزل expense کھڈیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھڈیاں ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ بائی پاس",
+    "term_en": "ڈیزل expense بائی پاس",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بائی پاس ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ منڈی مویشیاں",
+    "term_en": "ڈیزل expense منڈی مویشیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "منڈی مویشیاں ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ سبزی منڈی",
+    "term_en": "ڈیزل expense سبزی منڈی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سبزی منڈی ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "ڈیزل خرچ دودھ پوائنٹ",
+    "term_en": "ڈیزل expense دودھ پوائنٹ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دودھ پوائنٹ ڈیزل خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ قصور",
+    "term_en": "پیٹرول expense قصور",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "قصور پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ چونیاں",
+    "term_en": "پیٹرول expense چونیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چونیاں پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ پتوکی",
+    "term_en": "پیٹرول expense پتوکی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پتوکی پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ کوٹ رادھا کشن",
+    "term_en": "پیٹرول expense کوٹ رادھا کشن",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کوٹ رادھا کشن پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ الہ آباد",
+    "term_en": "پیٹرول expense الہ آباد",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "الہ آباد پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ کھڈیاں",
+    "term_en": "پیٹرول expense کھڈیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھڈیاں پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ بائی پاس",
+    "term_en": "پیٹرول expense بائی پاس",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بائی پاس پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ منڈی مویشیاں",
+    "term_en": "پیٹرول expense منڈی مویشیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "منڈی مویشیاں پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ سبزی منڈی",
+    "term_en": "پیٹرول expense سبزی منڈی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سبزی منڈی پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "پیٹرول خرچ دودھ پوائنٹ",
+    "term_en": "پیٹرول expense دودھ پوائنٹ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دودھ پوائنٹ پیٹرول خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ قصور",
+    "term_en": "موبل آئل expense قصور",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "قصور موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ چونیاں",
+    "term_en": "موبل آئل expense چونیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چونیاں موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ پتوکی",
+    "term_en": "موبل آئل expense پتوکی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پتوکی موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ کوٹ رادھا کشن",
+    "term_en": "موبل آئل expense کوٹ رادھا کشن",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کوٹ رادھا کشن موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ الہ آباد",
+    "term_en": "موبل آئل expense الہ آباد",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "الہ آباد موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ کھڈیاں",
+    "term_en": "موبل آئل expense کھڈیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھڈیاں موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ بائی پاس",
+    "term_en": "موبل آئل expense بائی پاس",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بائی پاس موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ منڈی مویشیاں",
+    "term_en": "موبل آئل expense منڈی مویشیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "منڈی مویشیاں موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ سبزی منڈی",
+    "term_en": "موبل آئل expense سبزی منڈی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سبزی منڈی موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "موبل آئل خرچ دودھ پوائنٹ",
+    "term_en": "موبل آئل expense دودھ پوائنٹ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دودھ پوائنٹ موبل آئل خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ قصور",
+    "term_en": "گریس expense قصور",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "قصور گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ چونیاں",
+    "term_en": "گریس expense چونیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چونیاں گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ پتوکی",
+    "term_en": "گریس expense پتوکی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پتوکی گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ کوٹ رادھا کشن",
+    "term_en": "گریس expense کوٹ رادھا کشن",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کوٹ رادھا کشن گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ الہ آباد",
+    "term_en": "گریس expense الہ آباد",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "الہ آباد گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ کھڈیاں",
+    "term_en": "گریس expense کھڈیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھڈیاں گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ بائی پاس",
+    "term_en": "گریس expense بائی پاس",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بائی پاس گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ منڈی مویشیاں",
+    "term_en": "گریس expense منڈی مویشیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "منڈی مویشیاں گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ سبزی منڈی",
+    "term_en": "گریس expense سبزی منڈی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سبزی منڈی گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "گریس خرچ دودھ پوائنٹ",
+    "term_en": "گریس expense دودھ پوائنٹ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دودھ پوائنٹ گریس خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ قصور",
+    "term_en": "مرمت expense قصور",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "قصور مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ چونیاں",
+    "term_en": "مرمت expense چونیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "چونیاں مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ پتوکی",
+    "term_en": "مرمت expense پتوکی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "پتوکی مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ کوٹ رادھا کشن",
+    "term_en": "مرمت expense کوٹ رادھا کشن",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کوٹ رادھا کشن مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ الہ آباد",
+    "term_en": "مرمت expense الہ آباد",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "الہ آباد مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ کھڈیاں",
+    "term_en": "مرمت expense کھڈیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "کھڈیاں مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ بائی پاس",
+    "term_en": "مرمت expense بائی پاس",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "بائی پاس مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ منڈی مویشیاں",
+    "term_en": "مرمت expense منڈی مویشیاں",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "منڈی مویشیاں مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ سبزی منڈی",
+    "term_en": "مرمت expense سبزی منڈی",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "سبزی منڈی مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "مرمت خرچ دودھ پوائنٹ",
+    "term_en": "مرمت expense دودھ پوائنٹ",
+    "entry_type": "expense",
+    "category": "general",
+    "aliases": [
+      "دودھ پوائنٹ مرمت خرچ"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی کلو",
+    "term_en": "دودھ sale فی کلو",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی کلو"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی من",
+    "term_en": "دودھ sale فی من",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی من"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی بیگ",
+    "term_en": "دودھ sale فی بیگ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی بیگ"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی لیٹر",
+    "term_en": "دودھ sale فی لیٹر",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی لیٹر"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی گڈی",
+    "term_en": "دودھ sale فی گڈی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی گڈی"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی عدد",
+    "term_en": "دودھ sale فی عدد",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی عدد"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی دن",
+    "term_en": "دودھ sale فی دن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی دن"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی گھنٹہ",
+    "term_en": "دودھ sale فی گھنٹہ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی گھنٹہ"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی ایکڑ",
+    "term_en": "دودھ sale فی ایکڑ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی ایکڑ"
+    ]
+  },
+  {
+    "term_ur": "دودھ فروخت فی ٹرالی",
+    "term_en": "دودھ sale فی ٹرالی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "دودھ فی ٹرالی"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی کلو",
+    "term_en": "سلج sale فی کلو",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی کلو"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی من",
+    "term_en": "سلج sale فی من",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی من"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی بیگ",
+    "term_en": "سلج sale فی بیگ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی بیگ"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی لیٹر",
+    "term_en": "سلج sale فی لیٹر",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی لیٹر"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی گڈی",
+    "term_en": "سلج sale فی گڈی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی گڈی"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی عدد",
+    "term_en": "سلج sale فی عدد",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی عدد"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی دن",
+    "term_en": "سلج sale فی دن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی دن"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی گھنٹہ",
+    "term_en": "سلج sale فی گھنٹہ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی گھنٹہ"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی ایکڑ",
+    "term_en": "سلج sale فی ایکڑ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی ایکڑ"
+    ]
+  },
+  {
+    "term_ur": "سلج فروخت فی ٹرالی",
+    "term_en": "سلج sale فی ٹرالی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "سلج فی ٹرالی"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی کلو",
+    "term_en": "گندم sale فی کلو",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی کلو"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی من",
+    "term_en": "گندم sale فی من",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی من"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی بیگ",
+    "term_en": "گندم sale فی بیگ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی بیگ"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی لیٹر",
+    "term_en": "گندم sale فی لیٹر",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی لیٹر"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی گڈی",
+    "term_en": "گندم sale فی گڈی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی گڈی"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی عدد",
+    "term_en": "گندم sale فی عدد",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی عدد"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی دن",
+    "term_en": "گندم sale فی دن",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی دن"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی گھنٹہ",
+    "term_en": "گندم sale فی گھنٹہ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی گھنٹہ"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی ایکڑ",
+    "term_en": "گندم sale فی ایکڑ",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی ایکڑ"
+    ]
+  },
+  {
+    "term_ur": "گندم فروخت فی ٹرالی",
+    "term_en": "گندم sale فی ٹرالی",
+    "entry_type": "income",
+    "category": "general",
+    "aliases": [
+      "گندم فی ٹرالی"
+    ]
+  }
+]
