@@ -22,6 +22,7 @@ _DATE_PATTERN = re.compile(r"(?<!\d)(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
 _EXPENSE_HINTS = ("خرچ", "اخراجات", "ادائیگی", "expense", "diesel", "fuel", "repair")
 _INCOME_HINTS = ("آمدن", "وصولی", "فروخت", "income", "sale", "milk")
 _HEADER_HINTS = ("کل", "total", "balance", "page", "تاریخ", "تفصیل", "رقم")
+_TRANSLATION_CACHE = {}
 
 
 def _validate_scan_image(scan):
@@ -110,13 +111,42 @@ def _extract_rows(lines, register_date, page_type, confidence_map=None):
                 "transaction_date": register_date,
                 "entry_type": line_type,
                 "description_ur": description,
-                "description_en": "",
+                "description_en": _translate_urdu_to_english(description),
                 "amount": amount,
                 "raw_text": text,
                 "confidence": confidence_map.get(text) if confidence_map else None,
             }
         )
     return rows
+
+
+def _translate_urdu_to_english(text):
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return ""
+    cached = _TRANSLATION_CACHE.get(cleaned)
+    if cached is not None:
+        return cached
+    provider = getattr(settings, "ROZNAMCHA_TRANSLATE_PROVIDER", "google").strip().lower()
+    if provider in {"", "none", "off", "disabled"}:
+        _TRANSLATION_CACHE[cleaned] = ""
+        return ""
+    if provider != "google":
+        raise ImproperlyConfigured(
+            "Unsupported ROZNAMCHA_TRANSLATE_PROVIDER. Use: google or none."
+        )
+    try:
+        from deep_translator import GoogleTranslator  # pylint: disable=import-outside-toplevel
+    except ImportError as error:
+        raise ImproperlyConfigured(
+            "deep-translator is not installed. Install with: pip install deep-translator"
+        ) from error
+    try:
+        translated = GoogleTranslator(source="auto", target="en").translate(cleaned)
+    except Exception:
+        translated = cleaned
+    _TRANSLATION_CACHE[cleaned] = translated
+    return translated
 
 
 def _load_paddle_engine():
@@ -129,7 +159,12 @@ def _load_paddle_engine():
         raise ImproperlyConfigured(
             "PaddleOCR is not installed. Install with: pip install paddleocr"
         ) from error
-    language = getattr(settings, "ROZNAMCHA_PADDLE_LANG", "arabic")
+    language = getattr(settings, "ROZNAMCHA_PADDLE_LANG", "ar").strip().lower()
+    language_aliases = {
+        "arabic": "ar",
+        "urdu": "ar",
+    }
+    language = language_aliases.get(language, language)
     _PADDLE_OCR_ENGINE = PaddleOCR(use_angle_cls=True, lang=language)
     return _PADDLE_OCR_ENGINE
 

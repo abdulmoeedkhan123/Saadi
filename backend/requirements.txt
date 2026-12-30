@@ -5,3 +5,5 @@ psycopg[binary]==3.3.11
 python-dotenv==1.2.5
 google-auth[requests]>=2.0,<3.0
 openai>=1.68.0,<3.0.0
+paddleocr>=2.8.1
+deep-translator>=1.11.4

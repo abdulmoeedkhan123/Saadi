@@ -145,6 +145,7 @@ ROZNAMCHA_OCR_PROVIDER = os.getenv("ROZNAMCHA_OCR_PROVIDER", "auto")
 # Reserved for cloud-model providers in later phases.
 ROZNAMCHA_OCR_MODEL = os.getenv("ROZNAMCHA_OCR_MODEL", "")
 # Local OCR provider options.
-ROZNAMCHA_PADDLE_LANG = os.getenv("ROZNAMCHA_PADDLE_LANG", "arabic")
+ROZNAMCHA_PADDLE_LANG = os.getenv("ROZNAMCHA_PADDLE_LANG", "ar")
 ROZNAMCHA_TESSERACT_BINARY = os.getenv("ROZNAMCHA_TESSERACT_BINARY", "tesseract")
 ROZNAMCHA_TESSERACT_LANG = os.getenv("ROZNAMCHA_TESSERACT_LANG", "urd+eng")
+ROZNAMCHA_TRANSLATE_PROVIDER = os.getenv("ROZNAMCHA_TRANSLATE_PROVIDER", "google")

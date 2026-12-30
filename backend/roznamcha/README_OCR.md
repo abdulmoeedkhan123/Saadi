@@ -12,16 +12,16 @@ Set provider selection and local OCR options:
 
 ```env
 ROZNAMCHA_OCR_PROVIDER=auto
-ROZNAMCHA_PADDLE_LANG=arabic
+ROZNAMCHA_PADDLE_LANG=ar
 ROZNAMCHA_TESSERACT_BINARY=tesseract
 ROZNAMCHA_TESSERACT_LANG=urd+eng
+ROZNAMCHA_TRANSLATE_PROVIDER=google
 ```
 
 Install requirements:
 ```bash
 cd backend
 pip install -r requirements.txt
-pip install paddleocr
 ```
 
 Install Tesseract + Urdu language pack in your environment:
@@ -31,6 +31,7 @@ sudo apt-get install -y tesseract-ocr tesseract-ocr-urd
 ```
 
 `ROZNAMCHA_OCR_MODEL` is intentionally kept for future cloud providers (OpenAI/Mistral/Google/Azure/AWS) so UI/config does not need redesign later.
+For Urdu-to-English descriptions in extracted rows, the current local setup uses `deep-translator` with Google Translate (`ROZNAMCHA_TRANSLATE_PROVIDER=google`). Set to `none` to disable translation.
 
 ## API
 
