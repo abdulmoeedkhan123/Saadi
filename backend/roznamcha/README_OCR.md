@@ -1,23 +1,36 @@
-# Urdu Roznamcha OCR engine (first release)
+# Urdu Roznamcha OCR engine (provider pattern)
 
-## Provider
+## Providers (current)
 
-The first adapter uses the OpenAI Responses API with image input and strict JSON Schema output. Model defaults to `gpt-4o-mini` and can be changed using `ROZNAMCHA_OCR_MODEL`. The API key is read from the server environment variable `OPENAI_API_KEY`; never commit it or send it to the browser.
+- `paddle` (PaddleOCR)
+- `tesseract` (local Tesseract binary)
+- `auto` (default): tries PaddleOCR, then falls back to Tesseract.
 
 ## Configure in Codespaces
 
-Add `OPENAI_API_KEY` as a Codespaces repository secret (or user secret) and make it available as an environment variable in the Codespace. Restart the terminal/server after adding it. Do not paste the key into chat or commit it to `.env`.
+Set provider selection and local OCR options:
 
-Optional:
 ```env
-ROZNAMCHA_OCR_MODEL=gpt-4o-mini
+ROZNAMCHA_OCR_PROVIDER=auto
+ROZNAMCHA_PADDLE_LANG=arabic
+ROZNAMCHA_TESSERACT_BINARY=tesseract
+ROZNAMCHA_TESSERACT_LANG=urd+eng
 ```
 
 Install requirements:
 ```bash
 cd backend
 pip install -r requirements.txt
+pip install paddleocr
 ```
+
+Install Tesseract + Urdu language pack in your environment:
+```bash
+sudo apt-get update
+sudo apt-get install -y tesseract-ocr tesseract-ocr-urd
+```
+
+`ROZNAMCHA_OCR_MODEL` is intentionally kept for future cloud providers (OpenAI/Mistral/Google/Azure/AWS) so UI/config does not need redesign later.
 
 ## API
 
@@ -37,8 +50,8 @@ The detected classification is stored separately in `detected_page_type`; `page_
 
 ## Current limits
 
-- First release accepts JPG, PNG and WEBP for OCR. Although scan intake accepts PDF for archival, PDF extraction is not enabled yet.
+- OCR accepts JPG, PNG and WEBP. Although scan intake accepts PDF for archival, PDF extraction is not enabled yet.
 - Processing is synchronous and intended for a small pilot, not high-volume batch work. Add a background worker before production-scale use.
-- Confidence is a model estimate, not a calibrated probability.
+- Confidence is passed through only when the provider supplies it (for example PaddleOCR line confidence).
 - Handwriting extraction quality must be measured on a representative set of actual register pages. Human verification remains mandatory.
-- Provider calls transmit the page image to the configured OpenAI API account. Obtain business approval for this data flow and review applicable data controls before uploading sensitive records.
+- `auto` mode may fail if neither provider is installed/configured; the API returns a clear setup error.

@@ -1,115 +1,251 @@
-"""Vision-based Urdu Roznamcha extraction.
+"""Provider-based Urdu Roznamcha extraction.
 
-This adapter uses OpenAI's Responses API with image input and a strict JSON schema.
-It deliberately creates draft candidates only; it never posts finance transactions.
+Current providers:
+- PaddleOCR
+- Tesseract OCR
+
+The output is always draft-only and never posts finance transactions.
 """
-import base64
-import json
 import mimetypes
 import os
-from datetime import date
-from decimal import Decimal, InvalidOperation
+import re
+import shutil
+import subprocess
+import tempfile
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
-from openai import OpenAI
+_PADDLE_OCR_ENGINE = None
+_NUMBER_PATTERN = re.compile(r"(?<!\d)(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)")
+_DATE_PATTERN = re.compile(r"(?<!\d)(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
+_EXPENSE_HINTS = ("خرچ", "اخراجات", "ادائیگی", "expense", "diesel", "fuel", "repair")
+_INCOME_HINTS = ("آمدن", "وصولی", "فروخت", "income", "sale", "milk")
+_HEADER_HINTS = ("کل", "total", "balance", "page", "تاریخ", "تفصیل", "رقم")
 
 
-OUTPUT_SCHEMA = {
-    "type": "object",
-    "additionalProperties": False,
-    "properties": {
-        "page_type": {"type": "string", "enum": ["income", "expense", "mixed", "unknown"]},
-        "register_date": {"type": ["string", "null"], "description": "ISO date YYYY-MM-DD when confidently readable; otherwise null."},
-        "raw_text": {"type": "string"},
-        "rows": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "additionalProperties": False,
-                "properties": {
-                    "transaction_date": {"type": ["string", "null"]},
-                    "entry_type": {"type": "string", "enum": ["income", "expense", "unknown"]},
-                    "description_ur": {"type": "string"},
-                    "description_en": {"type": "string"},
-                    "amount": {"type": ["string", "null"], "description": "Digits only decimal amount, no currency symbols; null if unclear."},
-                    "raw_text": {"type": "string"},
-                    "confidence": {"type": ["number", "null"], "description": "Estimated confidence from 0 to 1; null if not assessable."},
-                },
-                "required": ["transaction_date", "entry_type", "description_ur", "description_en", "amount", "raw_text", "confidence"],
-            },
-        },
-    },
-    "required": ["page_type", "register_date", "raw_text", "rows"],
-}
-
-
-def _image_payload(scan):
+def _validate_scan_image(scan):
     name = scan.original_filename.lower()
     content_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
     if content_type == "application/pdf":
-        raise ValueError("PDF OCR is not enabled in this first engine release. Upload a JPG or PNG page image.")
+        raise ValueError("PDF OCR is not enabled in this OCR mode. Upload a JPG, PNG, or WEBP page image.")
     if content_type not in {"image/jpeg", "image/png", "image/webp"}:
         raise ValueError("OCR supports JPG, PNG and WEBP images.")
-    with scan.original_file.open("rb") as source:
-        data = source.read()
-    encoded = base64.b64encode(data).decode("ascii")
-    return f"data:{content_type};base64,{encoded}"
+    return content_type
+
+
+def _line_entry_type(text):
+    normalized = text.lower()
+    has_income = any(token in normalized for token in _INCOME_HINTS)
+    has_expense = any(token in normalized for token in _EXPENSE_HINTS)
+    if has_income and has_expense:
+        return "unknown"
+    if has_income:
+        return "income"
+    if has_expense:
+        return "expense"
+    return "unknown"
+
+
+def _infer_page_type(lines):
+    income_count = 0
+    expense_count = 0
+    for line in lines:
+        line_type = _line_entry_type(line)
+        if line_type == "income":
+            income_count += 1
+        elif line_type == "expense":
+            expense_count += 1
+    if income_count and expense_count:
+        return "mixed"
+    if income_count:
+        return "income"
+    if expense_count:
+        return "expense"
+    return "unknown"
+
+
+def _extract_register_date(raw_text):
+    match = _DATE_PATTERN.search(raw_text)
+    if not match:
+        return None
+    year, month, day = match.groups()
+    return f"{int(year):04d}-{int(month):02d}-{int(day):02d}"
+
+
+def _normalize_amount(amount_text):
+    if not amount_text:
+        return None
+    normalized = amount_text.replace(",", "").strip()
+    try:
+        value = float(normalized)
+    except ValueError:
+        return None
+    if value <= 0:
+        return None
+    return f"{value:.2f}"
+
+
+def _extract_rows(lines, register_date, page_type, confidence_map=None):
+    rows = []
+    for line in lines:
+        text = line.strip()
+        if not text:
+            continue
+        lowered = text.lower()
+        if any(hint in lowered for hint in _HEADER_HINTS):
+            continue
+        amount_match = _NUMBER_PATTERN.search(text)
+        amount = _normalize_amount(amount_match.group(1) if amount_match else None)
+        if not amount:
+            continue
+        description = text
+        if amount_match:
+            description = (text[:amount_match.start()] + text[amount_match.end():]).strip() or text
+        line_type = _line_entry_type(text)
+        if line_type == "unknown" and page_type in {"income", "expense"}:
+            line_type = page_type
+        rows.append(
+            {
+                "transaction_date": register_date,
+                "entry_type": line_type,
+                "description_ur": description,
+                "description_en": "",
+                "amount": amount,
+                "raw_text": text,
+                "confidence": confidence_map.get(text) if confidence_map else None,
+            }
+        )
+    return rows
+
+
+def _load_paddle_engine():
+    global _PADDLE_OCR_ENGINE
+    if _PADDLE_OCR_ENGINE is not None:
+        return _PADDLE_OCR_ENGINE
+    try:
+        from paddleocr import PaddleOCR  # pylint: disable=import-outside-toplevel
+    except ImportError as error:
+        raise ImproperlyConfigured(
+            "PaddleOCR is not installed. Install with: pip install paddleocr"
+        ) from error
+    language = getattr(settings, "ROZNAMCHA_PADDLE_LANG", "arabic")
+    _PADDLE_OCR_ENGINE = PaddleOCR(use_angle_cls=True, lang=language)
+    return _PADDLE_OCR_ENGINE
+
+
+def _scan_local_path(scan):
+    file_path = getattr(scan.original_file, "path", "")
+    if file_path and os.path.exists(file_path):
+        return file_path, None
+    suffix = os.path.splitext(scan.original_filename)[1] or ".jpg"
+    temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+    try:
+        with scan.original_file.open("rb") as source:
+            shutil.copyfileobj(source, temp_file)
+    finally:
+        temp_file.close()
+    return temp_file.name, temp_file.name
+
+
+def _extract_with_paddle(scan):
+    ocr = _load_paddle_engine()
+    image_path, temp_path = _scan_local_path(scan)
+    try:
+        result = ocr.ocr(image_path, cls=True)
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.unlink(temp_path)
+    lines = []
+    confidence_map = {}
+    for page in result or []:
+        for item in page or []:
+            if not isinstance(item, (list, tuple)) or len(item) < 2:
+                continue
+            text_data = item[1]
+            if not isinstance(text_data, (list, tuple)) or not text_data:
+                continue
+            line_text = str(text_data[0]).strip()
+            if not line_text:
+                continue
+            confidence = None
+            if len(text_data) > 1:
+                try:
+                    confidence = round(float(text_data[1]), 4)
+                except (TypeError, ValueError):
+                    confidence = None
+            lines.append(line_text)
+            confidence_map[line_text] = confidence
+    raw_text = "\n".join(lines)
+    register_date = _extract_register_date(raw_text)
+    page_type = _infer_page_type(lines)
+    rows = _extract_rows(lines, register_date, page_type, confidence_map)
+    return {
+        "page_type": page_type,
+        "register_date": register_date,
+        "raw_text": raw_text,
+        "rows": rows,
+    }
+
+
+def _extract_with_tesseract(scan):
+    binary = getattr(settings, "ROZNAMCHA_TESSERACT_BINARY", "tesseract")
+    language = getattr(settings, "ROZNAMCHA_TESSERACT_LANG", "urd+eng")
+    image_path, temp_path = _scan_local_path(scan)
+    try:
+        command = [binary, image_path, "stdout", "-l", language, "--psm", "6"]
+        result = subprocess.run(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+            text=True,
+        )
+    except FileNotFoundError as error:
+        raise ImproperlyConfigured(
+            "Tesseract binary is not installed. Install tesseract and Urdu language pack."
+        ) from error
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.unlink(temp_path)
+    if result.returncode != 0:
+        stderr = result.stderr.strip() or "Tesseract OCR failed."
+        raise ValueError(stderr)
+    raw_text = result.stdout.strip()
+    lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
+    register_date = _extract_register_date(raw_text)
+    page_type = _infer_page_type(lines)
+    rows = _extract_rows(lines, register_date, page_type)
+    return {
+        "page_type": page_type,
+        "register_date": register_date,
+        "raw_text": raw_text,
+        "rows": rows,
+    }
+
+
+def _extract_with_provider(scan, provider):
+    if provider == "paddle":
+        return _extract_with_paddle(scan)
+    if provider == "tesseract":
+        return _extract_with_tesseract(scan)
+    raise ImproperlyConfigured(
+        "Unsupported ROZNAMCHA_OCR_PROVIDER. Use: auto, paddle, or tesseract."
+    )
 
 
 def extract_register_page(scan):
-    api_key = getattr(settings, "OPENAI_API_KEY", "") or os.getenv("OPENAI_API_KEY", "")
-    if not api_key:
-        raise ImproperlyConfigured("OPENAI_API_KEY is not configured in the Codespace environment.")
-    model = getattr(settings, "ROZNAMCHA_OCR_MODEL", "gpt-4o-mini")
-    image_url = _image_payload(scan)
-    client = OpenAI(api_key=api_key, timeout=90.0, max_retries=2)
-    response = client.responses.create(
-        model=model,
-        store=False,
-        input=[
-            {
-                "role": "system",
-                "content": [
-                    {
-                        "type": "input_text",
-                        "text": (
-                            "You extract handwritten Urdu Roznamcha accounting register pages. "
-                            "The page may be rotated; read it in the correct orientation. "
-                            "Detect whether this is an income page, expense page, mixed page, or unknown. "
-                            "Read Urdu exactly as written; do not invent or silently normalize names. "
-                            "Keep amounts as digit strings. Do not treat page totals, carried-forward balances, "
-                            "or column headings as transaction rows. Extract only clearly separate individual "
-                            "transactions. Preserve uncertain values as null and lower confidence. "
-                            "Use ISO dates only when the date is unambiguous. For each row, classify income/expense "
-                            "only when supported by the page context; otherwise use unknown. "
-                            "Do not infer a payment amount from a total. Include both Urdu-script and English "
-                            "description only when actually readable; do not fabricate translations."
-                        ),
-                    }
-                ],
-            },
-            {
-                "role": "user",
-                "content": [
-                    {"type": "input_text", "text": "Classify this register page and extract its transaction rows for human review."},
-                    {"type": "input_image", "image_url": image_url, "detail": "high"},
-                ],
-            },
-        ],
-        text={
-            "format": {
-                "type": "json_schema",
-                "name": "roznamcha_page_extraction",
-                "strict": True,
-                "schema": OUTPUT_SCHEMA,
-            }
-        },
-    )
-    if not response.output_text:
-        raise ValueError("OCR provider returned no structured output.")
-    result = json.loads(response.output_text)
-    if result["page_type"] not in {"income", "expense", "mixed", "unknown"}:
-        raise ValueError("OCR provider returned an invalid page classification.")
-    return result
+    _validate_scan_image(scan)
+    provider = getattr(settings, "ROZNAMCHA_OCR_PROVIDER", "auto").strip().lower()
+    if provider == "auto":
+        errors = []
+        for candidate in ("paddle", "tesseract"):
+            try:
+                return _extract_with_provider(scan, candidate)
+            except (ImproperlyConfigured, ValueError) as error:
+                errors.append(f"{candidate}: {error}")
+        raise ImproperlyConfigured(
+            "No OCR provider is available in auto mode. "
+            + " | ".join(errors)
+        )
+    return _extract_with_provider(scan, provider)

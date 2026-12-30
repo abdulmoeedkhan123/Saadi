@@ -139,6 +139,12 @@ STATIC_URL = "static/"
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-# Urdu Roznamcha OCR provider (server-side secret; never expose to frontend)
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-ROZNAMCHA_OCR_MODEL = os.getenv("ROZNAMCHA_OCR_MODEL", "gpt-4o-mini")
+# Urdu Roznamcha OCR provider settings
+# Use auto to try PaddleOCR first, then Tesseract.
+ROZNAMCHA_OCR_PROVIDER = os.getenv("ROZNAMCHA_OCR_PROVIDER", "auto")
+# Reserved for cloud-model providers in later phases.
+ROZNAMCHA_OCR_MODEL = os.getenv("ROZNAMCHA_OCR_MODEL", "")
+# Local OCR provider options.
+ROZNAMCHA_PADDLE_LANG = os.getenv("ROZNAMCHA_PADDLE_LANG", "arabic")
+ROZNAMCHA_TESSERACT_BINARY = os.getenv("ROZNAMCHA_TESSERACT_BINARY", "tesseract")
+ROZNAMCHA_TESSERACT_LANG = os.getenv("ROZNAMCHA_TESSERACT_LANG", "urd+eng")
