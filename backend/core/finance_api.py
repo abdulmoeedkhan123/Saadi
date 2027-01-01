@@ -43,7 +43,18 @@ PAYMENT_FIELDS = {
     "payment_method",
     "reference",
     "description",
+    "description_ur",
 }
+
+
+FINANCE_MANAGER_GROUPS = {"Owner", "Manager"}
+
+
+def finance_manager_error(request):
+    user = request.user
+    if user.is_superuser or user.is_staff or user.groups.filter(name__in=FINANCE_MANAGER_GROUPS).exists():
+        return None
+    return JsonResponse({"detail": "Owner or manager permission required."}, status=403)
 
 
 def unknown_fields(data, allowed_fields):
@@ -393,6 +404,7 @@ def cashbook_entry_data(entry):
         "transaction_date": entry.transaction_date.isoformat(),
         "category": entry.category,
         "description": entry.description,
+        "description_ur": entry.description_ur,
         "reference": entry.reference,
         "payment_method": entry.payment_method,
         "purchase_id": entry.purchase_id,
@@ -405,6 +417,9 @@ def cashbook_entry_data(entry):
 
 @api_endpoint("GET", "POST")
 def cashbook_accounts(request):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     if request.method == "GET":
         accounts = CashbookAccount.objects.annotate(
             balance=account_balance_expression(),
@@ -476,6 +491,9 @@ def cashbook_accounts(request):
 
 @api_endpoint("GET", "PATCH", "DELETE")
 def cashbook_account_detail(request, pk):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     try:
         account = CashbookAccount.objects.annotate(
             balance=account_balance_expression(),
@@ -517,6 +535,9 @@ def payment_data(entry):
 
 
 def create_payment(request, record_model, pk, record_type):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     data, error = read_json(request)
     if error:
         return error
@@ -574,6 +595,7 @@ def create_payment(request, record_model, pk, record_type):
             ),
             "reference": data.get("reference", ""),
             "description": data.get("description", ""),
+            "description_ur": data.get("description_ur", ""),
             "created_by": request.user,
         }
         if record_type == "purchase":
@@ -610,8 +632,87 @@ def expense_payments(request, pk):
     return create_payment(request, Expense, pk, "expense")
 
 
+@api_endpoint("GET")
+def cashbook_daily_summary(request):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
+    """Return opening balance, daily movement totals, and closing balance."""
+    raw_date = request.GET.get("date")
+    transaction_date, error = parse_transaction_date(
+        raw_date,
+        "date",
+        timezone.localdate(),
+    )
+    if error:
+        return error
+
+    accounts = CashbookAccount.objects.filter(is_active=True).order_by("name")
+    account_id = request.GET.get("account_id")
+    if account_id:
+        parsed_id, error = parse_id(account_id, "account_id")
+        if error:
+            return error
+        accounts = accounts.filter(pk=parsed_id)
+
+    results = []
+    totals = {
+        "opening_balance": Decimal("0"),
+        "inflow": Decimal("0"),
+        "outflow": Decimal("0"),
+        "closing_balance": Decimal("0"),
+    }
+    for account in accounts:
+        entries = CashbookEntry.objects.filter(account=account)
+        opening = Decimal("0")
+        for entry in entries.filter(transaction_date__lte=transaction_date):
+            if entry.entry_type == CashbookEntry.EntryType.OPENING:
+                opening += entry.amount
+            elif entry.transaction_date < transaction_date and entry.entry_type == CashbookEntry.EntryType.INFLOW:
+                opening += entry.amount
+            elif entry.transaction_date < transaction_date and entry.entry_type == CashbookEntry.EntryType.OUTFLOW:
+                opening -= entry.amount
+
+        day_entries = entries.filter(transaction_date=transaction_date)
+        inflow = day_entries.filter(
+            entry_type=CashbookEntry.EntryType.INFLOW
+        ).aggregate(total=Sum("amount"))["total"] or Decimal("0")
+        outflow = day_entries.filter(
+            entry_type=CashbookEntry.EntryType.OUTFLOW
+        ).aggregate(total=Sum("amount"))["total"] or Decimal("0")
+        closing = opening + inflow - outflow
+        results.append({
+            "account_id": account.pk,
+            "account_name": account.name,
+            "opening_balance": str(opening),
+            "total_income": str(inflow),
+            "total_expenses": str(outflow),
+            "closing_balance": str(closing),
+            "currency": settings.CURRENCY_CODE,
+        })
+        totals["opening_balance"] += opening
+        totals["inflow"] += inflow
+        totals["outflow"] += outflow
+        totals["closing_balance"] += closing
+
+    return JsonResponse({
+        "date": transaction_date.isoformat(),
+        "accounts": results,
+        "totals": {
+            "opening_balance": str(totals["opening_balance"]),
+            "total_income": str(totals["inflow"]),
+            "total_expenses": str(totals["outflow"]),
+            "closing_balance": str(totals["closing_balance"]),
+            "currency": settings.CURRENCY_CODE,
+        },
+    })
+
+
 @api_endpoint("GET", "POST")
 def cashbook_entries(request):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     if request.method == "GET":
         entries = CashbookEntry.objects.select_related(
             "account",
@@ -652,6 +753,7 @@ def cashbook_entries(request):
             "transaction_date",
             "category",
             "description",
+            "description_ur",
             "reference",
             "payment_method",
         },
@@ -701,6 +803,7 @@ def cashbook_entries(request):
             transaction_date=transaction_date,
             category=data.get("category", ""),
             description=data.get("description", ""),
+            description_ur=data.get("description_ur", ""),
             reference=data.get("reference", ""),
             payment_method=data.get(
                 "payment_method",
