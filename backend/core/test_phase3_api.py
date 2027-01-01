@@ -55,15 +55,23 @@ class Phase3MeatApiTests(TestCase):
 
     def test_processing_rejects_impossible_yield(self):
         animal = self.create_animal("CATTLE-002")
-        response = self.post("/api/v1/meat/processing-batches/", {
-            "batch_code": "MEAT-BAD",
-            "animal_id": animal["id"],
-            "live_weight_kg": "300",
-            "carcass_weight_kg": "250",
-            "meat_output_kg": "240",
-            "byproduct_weight_kg": "20",
-        })
-        self.assertEqual(response.status_code, 400)
+        cases = [
+            ("carcass_weight_kg", "300", "301", "240", "0"),
+            ("meat_output_kg", "300", "250", "251", "0"),
+            ("byproduct_weight_kg", "300", "250", "240", "20"),
+        ]
+        for field, live, carcass, meat, byproduct in cases:
+            with self.subTest(field=field):
+                response = self.post("/api/v1/meat/processing-batches/", {
+                    "batch_code": "MEAT-BAD",
+                    "animal_id": animal["id"],
+                    "live_weight_kg": live,
+                    "carcass_weight_kg": carcass,
+                    "meat_output_kg": meat,
+                    "byproduct_weight_kg": byproduct,
+                })
+                self.assertEqual(response.status_code, 400)
+                self.assertIn(field, response.json()["errors"])
         self.assertEqual(self.client.get("/api/v1/meat/processing-batches/").json()["results"], [])
 
     def test_meat_sale_enforces_available_weight_and_records_receipt(self):
