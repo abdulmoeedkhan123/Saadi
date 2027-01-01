@@ -67,3 +67,11 @@ class ConsolidatedFinanceReportTests(TestCase):
         self.assertEqual(response.json()["status"], "preview_only")
         self.assertFalse(response.json()["results"][0]["valid"])
         self.assertEqual(response.json()["posted"], False)
+
+    def test_csv_export_neutralizes_formula_injection(self):
+        from core.finance_reports import _csv_safe
+
+        self.assertEqual(_csv_safe("=SUM(A1:A2)"), "'=SUM(A1:A2)")
+        self.assertEqual(_csv_safe("+cmd|' /C calc'!A0"), "'+cmd|' /C calc'!A0")
+        self.assertEqual(_csv_safe("@foo"), "'@foo")
+        self.assertEqual(_csv_safe("Normal text"), "Normal text")

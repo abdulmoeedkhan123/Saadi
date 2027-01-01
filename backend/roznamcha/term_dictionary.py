@@ -5,12 +5,29 @@ from pathlib import Path
 
 
 _NON_WORD_RE = re.compile(r"[^\w\u0600-\u06FF]+", re.UNICODE)
+_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+_CHAR_MAP = str.maketrans({
+    "ي": "ی",
+    "ى": "ی",
+    "ك": "ک",
+    "ۃ": "ہ",
+    "ة": "ہ",
+    "أ": "ا",
+    "إ": "ا",
+    "آ": "ا",
+    "ؤ": "و",
+    "ئ": "ی",
+    "\u0640": "",
+})
+_DIACRITICS_RE = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
 
 
 def _normalize(value):
     if not value:
         return ""
-    cleaned = _NON_WORD_RE.sub(" ", str(value)).strip().lower()
+    translated = str(value).translate(_ARABIC_DIGITS).translate(_CHAR_MAP)
+    translated = _DIACRITICS_RE.sub("", translated)
+    cleaned = _NON_WORD_RE.sub(" ", translated).strip().lower()
     return " ".join(cleaned.split())
 
 
@@ -50,15 +67,19 @@ def lookup_term(text):
     normalized_text = _normalize(text)
     if not normalized_text:
         return None
+    best_match = None
+    best_length = 0
     for row in _load_dictionary():
-        if any(key and key in normalized_text for key in row["keys"]):
-            return {
-                "term_ur": row["term_ur"],
-                "term_en": row["term_en"],
-                "entry_type": row["entry_type"],
-                "category": row["category"],
-            }
-    return None
+        for key in row["keys"]:
+            if key and key in normalized_text and len(key) > best_length:
+                best_length = len(key)
+                best_match = {
+                    "term_ur": row["term_ur"],
+                    "term_en": row["term_en"],
+                    "entry_type": row["entry_type"],
+                    "category": row["category"],
+                }
+    return best_match
 
 
 def dictionary_size():

@@ -1,15 +1,22 @@
 import json
+import shutil
+import tempfile
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from roznamcha.models import OCRDraftRow, RegisterScan
 
 
 class RoznamchaBulkReviewTests(TestCase):
     def setUp(self):
+        self._media_dir = tempfile.mkdtemp(prefix="saadi-bulk-review-test-")
+        self._media_override = override_settings(MEDIA_ROOT=self._media_dir)
+        self._media_override.enable()
+        self.addCleanup(self._media_override.disable)
+        self.addCleanup(shutil.rmtree, self._media_dir, True)
         self.manager = get_user_model().objects.create_user(
             username="bulk-review-manager", password="test"
         )

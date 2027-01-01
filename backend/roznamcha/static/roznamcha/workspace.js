@@ -63,38 +63,82 @@
     }).format(Number(value || 0));
   }
 
+  function el(tag, attrs = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs)) {
+      if (key === "className") {
+        node.className = value;
+      } else if (key === "dataset") {
+        for (const [dataKey, dataValue] of Object.entries(value)) {
+          node.dataset[dataKey] = String(dataValue ?? "");
+        }
+      } else {
+        node.setAttribute(key, String(value ?? ""));
+      }
+    }
+    for (const child of children) {
+      if (child === null || child === undefined) continue;
+      node.appendChild(
+        child instanceof Node ? child : document.createTextNode(String(child)),
+      );
+    }
+    return node;
+  }
+
   function renderTable(target, columns, rows) {
     const root = $(target);
+    root.replaceChildren();
     if (!rows.length) {
-      root.innerHTML = `<div class="empty">${t("No records found.")}</div>`;
+      root.appendChild(el("div", { className: "empty" }, [t("No records found.")]));
       return;
     }
-    root.innerHTML =
-      `<table><thead><tr>${columns
-        .map((column) => `<th>${column.label}</th>`)
-        .join("")}</tr></thead><tbody>` +
-      rows
-        .map(
-          (row) =>
-            `<tr>${columns
-              .map((column) => `<td>${column.render(row) ?? "—"}</td>`)
-              .join("")}</tr>`,
-        )
-        .join("") +
-      "</tbody></table>";
+    const headerRow = el(
+      "tr",
+      {},
+      columns.map((column) => el("th", {}, [column.label])),
+    );
+    const bodyRows = rows.map((row) =>
+      el(
+        "tr",
+        {},
+        columns.map((column) => {
+          const content = column.render(row);
+          return el("td", {}, Array.isArray(content) ? content : [content ?? "—"]);
+        }),
+      ),
+    );
+    root.appendChild(
+      el("table", {}, [
+        el("thead", {}, [headerRow]),
+        el("tbody", {}, bodyRows),
+      ]),
+    );
+  }
+
+  function populateSelect(id, items, getValue, getLabel, emptyLabel) {
+    const select = $(id);
+    select.replaceChildren();
+    if (!items.length) {
+      if (emptyLabel) {
+        select.appendChild(el("option", { value: "" }, [emptyLabel]));
+      }
+      return;
+    }
+    for (const item of items) {
+      select.appendChild(el("option", { value: getValue(item) }, [getLabel(item)]));
+    }
   }
 
   async function loadCashAccounts() {
     const payload = await api("/api/v1/cashbook/accounts/");
     cashAccounts = payload.results || [];
-    const accountOptions = cashAccounts
-      .map(
-        (account) =>
-          `<option value="${account.id}">${account.name} · ${formatMoney(account.balance)}</option>`,
-      )
-      .join("");
-    $("post-account").innerHTML =
-      accountOptions || `<option value="">${t("Please choose a cash account first.")}</option>`;
+    populateSelect(
+      "post-account",
+      cashAccounts,
+      (account) => account.id,
+      (account) => `${account.name} · ${formatMoney(account.balance)}`,
+      t("Please choose a cash account first."),
+    );
   }
 
   async function loadSuppliersAndItems() {
@@ -102,19 +146,28 @@
       api("/api/v1/suppliers/"),
       api("/api/v1/inventory/items/"),
     ]);
-    $("stock-supplier").innerHTML = (suppliers.results || [])
-      .map((supplier) => `<option value="${supplier.id}">${supplier.name_en}</option>`)
-      .join("");
-    $("stock-item").innerHTML = (items.results || [])
-      .map((item) => `<option value="${item.id}">${item.sku} · ${item.name_en}</option>`)
-      .join("");
+    populateSelect(
+      "stock-supplier",
+      suppliers.results || [],
+      (supplier) => supplier.id,
+      (supplier) => supplier.name_en,
+    );
+    populateSelect(
+      "stock-item",
+      items.results || [],
+      (item) => item.id,
+      (item) => `${item.sku} · ${item.name_en}`,
+    );
   }
 
   async function loadEmployees() {
     const payload = await api("/api/v1/workforce/employees/");
-    $("staff-employee").innerHTML = (payload.results || [])
-      .map((employee) => `<option value="${employee.id}">${employee.employee_code} · ${employee.name_en}</option>`)
-      .join("");
+    populateSelect(
+      "staff-employee",
+      payload.results || [],
+      (employee) => employee.id,
+      (employee) => `${employee.employee_code} · ${employee.name_en}`,
+    );
   }
 
   async function loadRoznamchaPosted() {
@@ -140,29 +193,32 @@
   async function loadScans() {
     const payload = await api("/api/v1/roznamcha/scans/");
     const scans = payload.results || [];
-    $("scan-list").innerHTML =
-      scans
-        .map(
-          (scan) =>
-            `<div class="scan">
-              <div>
-                <strong>${scan.original_filename}</strong>
-                <small>${scan.status} · ${scan.page_type} · ${scan.register_date || "no date"}</small>
-              </div>
-              <div>
-                <button class="row-action" type="button" data-process-scan="${scan.id}">Process</button>
-                <button class="row-action" type="button" data-open-scan="${scan.id}">Open</button>
-              </div>
-            </div>`,
-        )
-        .join("") || `<div class="empty">${t("No records found.")}</div>`;
-
-    document.querySelectorAll("[data-process-scan]").forEach((button) => {
-      button.onclick = () => processScan(button.dataset.processScan);
-    });
-    document.querySelectorAll("[data-open-scan]").forEach((button) => {
-      button.onclick = () => openScan(button.dataset.openScan);
-    });
+    const root = $("scan-list");
+    root.replaceChildren();
+    if (!scans.length) {
+      root.appendChild(el("div", { className: "empty" }, [t("No records found.")]));
+      return;
+    }
+    for (const scan of scans) {
+      const processButton = el("button", { className: "row-action", type: "button" }, ["Process"]);
+      processButton.onclick = () => processScan(scan.id);
+      const openButton = el("button", { className: "row-action", type: "button" }, ["Open"]);
+      openButton.onclick = () => openScan(scan.id);
+      root.appendChild(
+        el("div", { className: "scan" }, [
+          el("div", {}, [
+            el("strong", {}, [scan.original_filename]),
+            el("small", {}, [
+              `${scan.status} · ${scan.page_type} · ${scan.register_date || "no date"}`,
+            ]),
+            ...(scan.processing_note
+              ? [el("small", {}, [scan.processing_note])]
+              : []),
+          ]),
+          el("div", {}, [processButton, openButton]),
+        ]),
+      );
+    }
   }
 
   async function processScan(scanId) {
@@ -185,55 +241,85 @@
         { label: "Row", render: (row) => row.row_number },
         { label: "Date", render: (row) => row.transaction_date || "" },
         { label: "Type", render: (row) => `${row.entry_type_label_en} / ${row.entry_type_label_ur}` },
+        {
+          label: "Bucket",
+          render: (row) =>
+            `${row.bucket_label_en || "Roznamcha"} / ${row.bucket_label_ur || "روزنامچہ"}`,
+        },
+        {
+          label: "Category / Dept",
+          render: (row) =>
+            `${row.category || "other"} · ${row.department || "general"}`,
+        },
         { label: "Description", render: (row) => `${row.description_ur || ""} ${row.description_en || ""}`.trim() },
         { label: "Amount", render: (row) => (row.amount ? formatMoney(row.amount) : "") },
         { label: "Status", render: (row) => `${row.status_label_en} / ${row.status_label_ur}` },
         {
           label: "Actions",
-          render: (row) =>
-            row.posted_at
-              ? "Posted"
-              : `<button class="row-action" type="button" data-row-review="${row.id}" data-next-status="accepted">Accept</button>
-                 <button class="row-action" type="button" data-row-review="${row.id}" data-next-status="rejected">Reject</button>
-                 <button class="row-action" type="button" data-row-post="${row.id}" data-entry-type="${row.entry_type}" data-amount="${row.amount || ""}">Post</button>`,
+          render: (row) => {
+            if (row.posted_at) {
+              return "Posted";
+            }
+            const acceptBtn = el(
+              "button",
+              { className: "row-action", type: "button" },
+              ["Accept"],
+            );
+            acceptBtn.onclick = () => reviewScanRow(scanId, row.id, "accepted");
+            const rejectBtn = el(
+              "button",
+              { className: "row-action", type: "button" },
+              ["Reject"],
+            );
+            rejectBtn.onclick = () => reviewScanRow(scanId, row.id, "rejected");
+            const postBtn = el(
+              "button",
+              { className: "row-action", type: "button" },
+              ["Post"],
+            );
+            postBtn.onclick = () => postScanRow(scanId, row);
+            return [acceptBtn, " ", rejectBtn, " ", postBtn];
+          },
         },
       ],
       rows,
     );
-    bindScanRowActions(scanId);
   }
 
-  function bindScanRowActions(scanId) {
-    document.querySelectorAll("[data-row-review]").forEach((button) => {
-      button.onclick = async () => {
-        await api(`/api/v1/roznamcha/draft-rows/${button.dataset.rowReview}/review/`, {
-          method: "PATCH",
-          body: JSON.stringify({ status: button.dataset.nextStatus }),
-        });
-        notice("Row review saved.");
-        await openScan(scanId);
-      };
-    });
-    document.querySelectorAll("[data-row-post]").forEach((button) => {
-      button.onclick = async () => {
-        const accountId = $("post-account").value;
-        if (!accountId) {
-          notice("Please choose a cash account first.");
-          return;
-        }
-        const payload = { account_id: Number(accountId) };
-        if (button.dataset.entryType === "expense") {
-          payload.paid_amount = button.dataset.amount || "0";
-        }
-        await api(`/api/v1/roznamcha/draft-rows/${button.dataset.rowPost}/post/`, {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
-        notice("Row posted to ledger.");
-        await openScan(scanId);
-        await loadRoznamchaPosted();
-      };
-    });
+  async function reviewScanRow(scanId, rowId, nextStatus) {
+    try {
+      await api(`/api/v1/roznamcha/draft-rows/${rowId}/review/`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      notice("Row review saved.");
+      await openScan(scanId);
+    } catch (error) {
+      notice(error.message);
+    }
+  }
+
+  async function postScanRow(scanId, row) {
+    const accountId = $("post-account").value;
+    if (!accountId) {
+      notice("Please choose a cash account first.");
+      return;
+    }
+    const payload = { account_id: Number(accountId) };
+    if (row.entry_type === "expense") {
+      payload.paid_amount = row.amount || "0";
+    }
+    try {
+      await api(`/api/v1/roznamcha/draft-rows/${row.id}/post/`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      notice("Row posted to ledger.");
+      await openScan(scanId);
+      await loadRoznamchaPosted();
+    } catch (error) {
+      notice(error.message);
+    }
   }
 
   async function saveScan(event) {

@@ -55,7 +55,8 @@ def api_endpoint(*methods):
 
 
 def read_json(request):
-    if request.content_type != "application/json":
+    content_type = (request.content_type or "").split(";", 1)[0].strip().lower()
+    if content_type != "application/json":
         return None, JsonResponse(
             {"detail": "Content-Type must be application/json."},
             status=415,

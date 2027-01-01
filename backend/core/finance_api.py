@@ -662,24 +662,34 @@ def cashbook_daily_summary(request):
         "outflow": Decimal("0"),
         "closing_balance": Decimal("0"),
     }
+    from django.db.models import Q
+
     for account in accounts:
         entries = CashbookEntry.objects.filter(account=account)
-        opening = Decimal("0")
-        for entry in entries.filter(transaction_date__lte=transaction_date):
-            if entry.entry_type == CashbookEntry.EntryType.OPENING:
-                opening += entry.amount
-            elif entry.transaction_date < transaction_date and entry.entry_type == CashbookEntry.EntryType.INFLOW:
-                opening += entry.amount
-            elif entry.transaction_date < transaction_date and entry.entry_type == CashbookEntry.EntryType.OUTFLOW:
-                opening -= entry.amount
-
-        day_entries = entries.filter(transaction_date=transaction_date)
-        inflow = day_entries.filter(
-            entry_type=CashbookEntry.EntryType.INFLOW
-        ).aggregate(total=Sum("amount"))["total"] or Decimal("0")
-        outflow = day_entries.filter(
-            entry_type=CashbookEntry.EntryType.OUTFLOW
-        ).aggregate(total=Sum("amount"))["total"] or Decimal("0")
+        summary = entries.aggregate(
+            opening=Sum(
+                "amount",
+                filter=(
+                    Q(entry_type=CashbookEntry.EntryType.OPENING, transaction_date__lte=transaction_date)
+                    | Q(entry_type=CashbookEntry.EntryType.INFLOW, transaction_date__lt=transaction_date)
+                ),
+            ),
+            opening_out=Sum(
+                "amount",
+                filter=Q(entry_type=CashbookEntry.EntryType.OUTFLOW, transaction_date__lt=transaction_date),
+            ),
+            day_inflow=Sum(
+                "amount",
+                filter=Q(entry_type=CashbookEntry.EntryType.INFLOW, transaction_date=transaction_date),
+            ),
+            day_outflow=Sum(
+                "amount",
+                filter=Q(entry_type=CashbookEntry.EntryType.OUTFLOW, transaction_date=transaction_date),
+            ),
+        )
+        opening = (summary["opening"] or Decimal("0")) - (summary["opening_out"] or Decimal("0"))
+        inflow = summary["day_inflow"] or Decimal("0")
+        outflow = summary["day_outflow"] or Decimal("0")
         closing = opening + inflow - outflow
         results.append({
             "account_id": account.pk,

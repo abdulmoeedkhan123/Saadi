@@ -1,12 +1,14 @@
 from decimal import Decimal, InvalidOperation
+import json
 
 from django.core.exceptions import ImproperlyConfigured, ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.utils.dateparse import parse_date
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from roznamcha.classifier import classify_entry
 from roznamcha.models import OCRDraftRow, RegisterScan
 from roznamcha.ocr_engine import extract_register_page
 
@@ -48,6 +50,12 @@ def scan_data(scan):
 
 
 def row_data(row):
+    classification = classify_entry(
+        description_ur=row.description_ur,
+        description_en=row.description_en,
+        raw_text=row.raw_text,
+        entry_type_hint=row.entry_type if row.entry_type in {"income", "expense"} else None,
+    )
     return {
         "id": str(row.pk),
         "row_number": row.row_number,
@@ -67,16 +75,23 @@ def row_data(row):
         "posted_cashbook_entry_id": row.posted_cashbook_entry_id,
         "status_label_en": row.get_status_display(),
         "entry_type_label_en": row.get_entry_type_display(),
-"status_label_ur": {
-    OCRDraftRow.Status.NEEDS_REVIEW: "جائزہ درکار",
-    OCRDraftRow.Status.ACCEPTED: "منظور شدہ",
-    OCRDraftRow.Status.REJECTED: "مسترد",
-}.get(row.status, row.status),
-"entry_type_label_ur": {
-    OCRDraftRow.EntryType.INCOME: "آمدن",
-    OCRDraftRow.EntryType.EXPENSE: "اخراجات",
-    OCRDraftRow.EntryType.UNKNOWN: "غیر درجہ بند",
-}.get(row.entry_type, row.entry_type),
+        "status_label_ur": {
+            OCRDraftRow.Status.NEEDS_REVIEW: "جائزہ درکار",
+            OCRDraftRow.Status.ACCEPTED: "منظور شدہ",
+            OCRDraftRow.Status.REJECTED: "مسترد",
+        }.get(row.status, row.status),
+        "entry_type_label_ur": {
+            OCRDraftRow.EntryType.INCOME: "آمدن",
+            OCRDraftRow.EntryType.EXPENSE: "اخراجات",
+            OCRDraftRow.EntryType.UNKNOWN: "غیر درجہ بند",
+        }.get(row.entry_type, row.entry_type),
+        "register_bucket": classification["register_bucket"],
+        "bucket_label_en": classification["bucket_label_en"],
+        "bucket_label_ur": classification["bucket_label_ur"],
+        "category": classification["category"],
+        "department": classification["department"],
+        "classification_confidence": classification["confidence"],
+        "classification_rule": classification["matched_rule"],
     }
 
 
@@ -151,101 +166,121 @@ def process_scan(request, scan_id):
     error = denied(request)
     if error:
         return error
-    try:
-        scan = RegisterScan.objects.get(pk=scan_id)
-    except (RegisterScan.DoesNotExist, ValueError):
-        return JsonResponse({"detail": "Not found."}, status=404)
-    if scan.status in {RegisterScan.Status.REVIEW, RegisterScan.Status.VERIFIED}:
-        return JsonResponse({"detail": "This scan has already been processed."}, status=409)
-
-    try:
-        extracted = extract_register_page(scan)
-    except ImproperlyConfigured as exc:
-        scan.status = RegisterScan.Status.FAILED
-        scan.processing_note = str(exc)[:2000]
-        scan.save(update_fields=["status", "processing_note"])
-        return JsonResponse({"detail": scan.processing_note}, status=503)
-    except ValueError as exc:
-        scan.status = RegisterScan.Status.FAILED
-        scan.processing_note = str(exc)[:2000]
-        scan.save(update_fields=["status", "processing_note"])
-        return JsonResponse({"detail": scan.processing_note}, status=422)
-
-    if not isinstance(extracted, dict):
-        scan.status = RegisterScan.Status.FAILED
-        scan.processing_note = "OCR provider returned invalid page data."
-        scan.save(update_fields=["status", "processing_note"])
-        return JsonResponse({"detail": scan.processing_note}, status=502)
-
-    page_type = extracted.get("page_type")
-    extracted_rows = extracted.get("rows")
-    if page_type not in RegisterScan.PageType.values or not isinstance(extracted_rows, list):
-        scan.status = RegisterScan.Status.FAILED
-        scan.processing_note = "OCR provider returned invalid page data."
-        scan.save(update_fields=["status", "processing_note"])
-        return JsonResponse({"detail": scan.processing_note}, status=502)
-
-    register_date_value = extracted.get("register_date")
-    register_date = parse_date(register_date_value) if register_date_value else None
-    if register_date_value and register_date is None:
-        scan.status = RegisterScan.Status.FAILED
-        scan.processing_note = "OCR provider returned an invalid register date."
-        scan.save(update_fields=["status", "processing_note"])
-        return JsonResponse({"detail": scan.processing_note}, status=502)
-
-    draft_rows_to_create = []
-    try:
-        for index, item in enumerate(extracted_rows, start=1):
-            if not isinstance(item, dict):
-                raise ValueError("OCR provider returned an invalid draft row.")
-            entry_type = item.get("entry_type", OCRDraftRow.EntryType.UNKNOWN)
-            if entry_type not in OCRDraftRow.EntryType.values:
-                raise ValueError("OCR provider returned an invalid entry type.")
-            transaction_date_value = item.get("transaction_date")
-            transaction_date = parse_date(transaction_date_value) if transaction_date_value else None
-            if transaction_date_value and transaction_date is None:
-                raise ValueError("OCR provider returned an invalid transaction date.")
-            amount_value = item.get("amount")
-            confidence_value = item.get("confidence")
-            amount = Decimal(str(amount_value)) if amount_value not in (None, "") else None
-            confidence = Decimal(str(confidence_value)) if confidence_value not in (None, "") else None
-            if (
-                amount is not None and amount < 0
-                or confidence is not None and not Decimal("0") <= confidence <= Decimal("1")
-            ):
-                raise ValueError("OCR provider returned an invalid amount or confidence.")
-            draft_rows_to_create.append(OCRDraftRow(
-                scan=scan,
-                row_number=index,
-                transaction_date=transaction_date,
-                entry_type=entry_type,
-                description_ur=item.get("description_ur", ""),
-                description_en=item.get("description_en", ""),
-                amount=amount,
-                raw_text=item.get("raw_text", ""),
-                confidence=confidence,
-            ))
-    except (InvalidOperation, ValueError) as exc:
-        scan.status = RegisterScan.Status.FAILED
-        scan.processing_note = str(exc)[:2000]
-        scan.save(update_fields=["status", "processing_note"])
-        return JsonResponse({"detail": scan.processing_note}, status=502)
-
     with transaction.atomic():
+        try:
+            scan = RegisterScan.objects.select_for_update().get(pk=scan_id)
+        except (RegisterScan.DoesNotExist, ValueError):
+            return JsonResponse({"detail": "Not found."}, status=404)
+        if scan.status in {RegisterScan.Status.REVIEW, RegisterScan.Status.VERIFIED}:
+            return JsonResponse({"detail": "This scan has already been processed."}, status=409)
+
+        try:
+            extracted = extract_register_page(scan)
+        except ImproperlyConfigured as exc:
+            scan.status = RegisterScan.Status.FAILED
+            scan.processing_note = str(exc)[:2000]
+            scan.save(update_fields=["status", "processing_note"])
+            return JsonResponse({"detail": scan.processing_note}, status=503)
+        except ValueError as exc:
+            scan.status = RegisterScan.Status.FAILED
+            scan.processing_note = str(exc)[:2000]
+            scan.save(update_fields=["status", "processing_note"])
+            return JsonResponse({"detail": scan.processing_note}, status=422)
+
+        if not isinstance(extracted, dict):
+            scan.status = RegisterScan.Status.FAILED
+            scan.processing_note = "OCR provider returned invalid page data."
+            scan.save(update_fields=["status", "processing_note"])
+            return JsonResponse({"detail": scan.processing_note}, status=502)
+
+        page_type = extracted.get("page_type")
+        extracted_rows = extracted.get("rows")
+        if page_type not in RegisterScan.PageType.values or not isinstance(extracted_rows, list):
+            scan.status = RegisterScan.Status.FAILED
+            scan.processing_note = "OCR provider returned invalid page data."
+            scan.save(update_fields=["status", "processing_note"])
+            return JsonResponse({"detail": scan.processing_note}, status=502)
+
+        register_date_value = extracted.get("register_date")
+        register_date = parse_date(register_date_value) if register_date_value else None
+        if register_date_value and register_date is None:
+            scan.status = RegisterScan.Status.FAILED
+            scan.processing_note = "OCR provider returned an invalid register date."
+            scan.save(update_fields=["status", "processing_note"])
+            return JsonResponse({"detail": scan.processing_note}, status=502)
+
+        draft_rows_to_create = []
+        try:
+            for index, item in enumerate(extracted_rows, start=1):
+                if not isinstance(item, dict):
+                    raise ValueError("OCR provider returned an invalid draft row.")
+                entry_type = item.get("entry_type", OCRDraftRow.EntryType.UNKNOWN)
+                if entry_type not in OCRDraftRow.EntryType.values:
+                    raise ValueError("OCR provider returned an invalid entry type.")
+                transaction_date_value = item.get("transaction_date")
+                transaction_date = parse_date(transaction_date_value) if transaction_date_value else None
+                if transaction_date_value and transaction_date is None:
+                    raise ValueError("OCR provider returned an invalid transaction date.")
+                amount_value = item.get("amount")
+                confidence_value = item.get("confidence")
+                amount = Decimal(str(amount_value)) if amount_value not in (None, "") else None
+                confidence = Decimal(str(confidence_value)) if confidence_value not in (None, "") else None
+                if (
+                    amount is not None and amount < 0
+                    or confidence is not None and not Decimal("0") <= confidence <= Decimal("1")
+                ):
+                    raise ValueError("OCR provider returned an invalid amount or confidence.")
+                draft_rows_to_create.append(OCRDraftRow(
+                    scan=scan,
+                    row_number=index,
+                    transaction_date=transaction_date,
+                    entry_type=entry_type,
+                    description_ur=item.get("description_ur", ""),
+                    description_en=item.get("description_en", ""),
+                    amount=amount,
+                    raw_text=item.get("raw_text", ""),
+                    confidence=confidence,
+                ))
+        except (InvalidOperation, ValueError) as exc:
+            scan.status = RegisterScan.Status.FAILED
+            scan.processing_note = str(exc)[:2000]
+            scan.save(update_fields=["status", "processing_note"])
+            return JsonResponse({"detail": scan.processing_note}, status=502)
+
+        provider_label = extracted.get("provider") or "unknown"
+        reconciliation = extracted.get("reconciliation") or {}
+        note_parts = [f"Provider: {provider_label}"]
+        if reconciliation.get("has_summary"):
+            if reconciliation.get("reconciled"):
+                if reconciliation.get("warnings"):
+                    note_parts.append(
+                        f"Reconciled with rounding diff ({len(reconciliation['warnings'])} warning)"
+                    )
+                else:
+                    note_parts.append("Reconciled with page summary")
+            else:
+                issues = "; ".join(
+                    f"{d['check']}: calc {d['calculated']} vs page {d['reported']}"
+                    for d in reconciliation.get("discrepancies", [])
+                )
+                note_parts.append(f"Summary mismatch - {issues or 'verify totals'}")
+
         scan.detected_page_type = page_type
         if scan.page_type == RegisterScan.PageType.UNKNOWN:
             scan.page_type = page_type
         scan.register_date = register_date
         scan.ocr_text = extracted.get("raw_text", "")
         scan.status = RegisterScan.Status.REVIEW
-        scan.processing_note = ""
+        scan.processing_note = " | ".join(note_parts)[:2000]
         scan.save(update_fields=[
             "detected_page_type", "page_type", "register_date", "ocr_text",
             "status", "processing_note",
         ])
         OCRDraftRow.objects.bulk_create(draft_rows_to_create)
 
-    return JsonResponse(scan_data(scan))
+    payload = scan_data(scan)
+    payload["reconciliation"] = reconciliation
+    return JsonResponse(payload)
 
 
 @require_http_methods(["GET", "POST"])
@@ -271,15 +306,17 @@ def draft_rows(request, scan_id):
     if not isinstance(rows, list) or not rows:
         return JsonResponse({"errors": {"rows": ["Provide at least one extracted draft row."]}}, status=400)
     created = []
+    allowed = {"row_number", "transaction_date", "entry_type", "description_ur", "description_en", "amount", "raw_text", "confidence"}
+    to_create = []
     for index, item in enumerate(rows, start=1):
         if not isinstance(item, dict):
             return JsonResponse({"errors": {"rows": ["Each row must be an object."]}}, status=400)
-        allowed = {"row_number", "transaction_date", "entry_type", "description_ur", "description_en", "amount", "raw_text", "confidence"}
         if set(item) - allowed:
             return JsonResponse({"errors": {"rows": ["Unknown row fields."]}}, status=400)
-        from django.utils.dateparse import parse_date
-        from decimal import Decimal, InvalidOperation
-        date_value = parse_date(item["transaction_date"]) if item.get("transaction_date") else None
+        raw_date = item.get("transaction_date")
+        date_value = parse_date(raw_date) if isinstance(raw_date, str) and raw_date else None
+        if raw_date and date_value is None:
+            return JsonResponse({"errors": {"rows": ["transaction_date must use YYYY-MM-DD."]}}, status=400)
         try:
             amount = Decimal(str(item["amount"])) if item.get("amount") not in (None, "") else None
             confidence = Decimal(str(item["confidence"])) if item.get("confidence") not in (None, "") else None
@@ -288,17 +325,23 @@ def draft_rows(request, scan_id):
         entry_type = item.get("entry_type", OCRDraftRow.EntryType.UNKNOWN)
         if entry_type not in OCRDraftRow.EntryType.values or (amount is not None and amount < 0) or (confidence is not None and not Decimal("0") <= confidence <= Decimal("1")):
             return JsonResponse({"errors": {"rows": ["Invalid entry type, amount or confidence."]}}, status=400)
-        row = OCRDraftRow.objects.create(
+        to_create.append(OCRDraftRow(
             scan=scan, row_number=item.get("row_number", index),
             transaction_date=date_value, entry_type=entry_type,
             description_ur=item.get("description_ur", ""),
             description_en=item.get("description_en", ""),
             amount=amount, raw_text=item.get("raw_text", ""),
             confidence=confidence,
-        )
-        created.append(row_data(row))
-    scan.status = RegisterScan.Status.REVIEW
-    scan.save(update_fields=["status"])
+        ))
+    try:
+        with transaction.atomic():
+            for row in to_create:
+                row.save()
+                created.append(row_data(row))
+            scan.status = RegisterScan.Status.REVIEW
+            scan.save(update_fields=["status"])
+    except IntegrityError:
+        return JsonResponse({"detail": "Duplicate row number for this scan."}, status=409)
     return JsonResponse({"results": created}, status=201)
 
 
@@ -307,13 +350,6 @@ def review_row(request, row_id):
     error = denied(request)
     if error:
         return error
-    import json
-    from decimal import Decimal, InvalidOperation
-    from django.utils.dateparse import parse_date
-    try:
-        row = OCRDraftRow.objects.select_related("scan").get(pk=row_id)
-    except (OCRDraftRow.DoesNotExist, ValueError):
-        return JsonResponse({"detail": "Not found."}, status=404)
     try:
         payload = json.loads(request.body or b"{}")
     except (ValueError, UnicodeDecodeError):
@@ -321,33 +357,46 @@ def review_row(request, row_id):
     allowed = {"transaction_date", "entry_type", "description_ur", "description_en", "amount", "status", "reviewer_note"}
     if not isinstance(payload, dict) or set(payload) - allowed:
         return JsonResponse({"detail": "Unknown review fields."}, status=400)
-    if "transaction_date" in payload:
-        row.transaction_date = parse_date(payload["transaction_date"]) if payload["transaction_date"] else None
-        if payload["transaction_date"] and row.transaction_date is None:
-            return JsonResponse({"errors": {"transaction_date": ["Use YYYY-MM-DD."]}}, status=400)
-    if "entry_type" in payload:
-        if payload["entry_type"] not in OCRDraftRow.EntryType.values:
-            return JsonResponse({"errors": {"entry_type": ["Invalid type."]}}, status=400)
-        row.entry_type = payload["entry_type"]
-    for field in ("description_ur", "description_en", "reviewer_note"):
-        if field in payload:
-            setattr(row, field, str(payload[field]))
-    if "amount" in payload:
+    with transaction.atomic():
         try:
-            row.amount = Decimal(str(payload["amount"])) if payload["amount"] not in (None, "") else None
-        except InvalidOperation:
-            return JsonResponse({"errors": {"amount": ["Amount must be numeric."]}}, status=400)
-        if row.amount is not None and row.amount < 0:
-            return JsonResponse({"errors": {"amount": ["Amount cannot be negative."]}}, status=400)
-    status = payload.get("status", row.status)
-    if status not in OCRDraftRow.Status.values:
-        return JsonResponse({"errors": {"status": ["Invalid status."]}}, status=400)
-    if status == OCRDraftRow.Status.ACCEPTED and (row.transaction_date is None or row.entry_type == OCRDraftRow.EntryType.UNKNOWN or not row.description_ur and not row.description_en or row.amount is None):
-        return JsonResponse({"detail": "Date, income/expense type, description and amount are required before accepting a row."}, status=400)
-    row.status = status
-    row.reviewed_by = request.user
-    row.reviewed_at = timezone.now()
-    row.save()
+            row = OCRDraftRow.objects.select_for_update().select_related("scan").get(pk=row_id)
+        except (OCRDraftRow.DoesNotExist, ValueError):
+            return JsonResponse({"detail": "Not found."}, status=404)
+        if row.posted_at:
+            return JsonResponse({"detail": "Posted rows cannot be reviewed again."}, status=409)
+        if "transaction_date" in payload:
+            row.transaction_date = parse_date(payload["transaction_date"]) if payload["transaction_date"] else None
+            if payload["transaction_date"] and row.transaction_date is None:
+                return JsonResponse({"errors": {"transaction_date": ["Use YYYY-MM-DD."]}}, status=400)
+        if "entry_type" in payload:
+            if payload["entry_type"] not in OCRDraftRow.EntryType.values:
+                return JsonResponse({"errors": {"entry_type": ["Invalid type."]}}, status=400)
+            row.entry_type = payload["entry_type"]
+        for field in ("description_ur", "description_en", "reviewer_note"):
+            if field in payload:
+                setattr(row, field, str(payload[field]))
+        if "amount" in payload:
+            try:
+                row.amount = Decimal(str(payload["amount"])) if payload["amount"] not in (None, "") else None
+            except InvalidOperation:
+                return JsonResponse({"errors": {"amount": ["Amount must be numeric."]}}, status=400)
+            if row.amount is not None and row.amount < 0:
+                return JsonResponse({"errors": {"amount": ["Amount cannot be negative."]}}, status=400)
+        status = payload.get("status", row.status)
+        if status not in OCRDraftRow.Status.values:
+            return JsonResponse({"errors": {"status": ["Invalid status."]}}, status=400)
+        if status == OCRDraftRow.Status.ACCEPTED and (
+            row.transaction_date is None
+            or row.entry_type == OCRDraftRow.EntryType.UNKNOWN
+            or not (row.description_ur or row.description_en)
+            or row.amount is None
+            or row.amount <= 0
+        ):
+            return JsonResponse({"detail": "Date, income/expense type, description and positive amount are required before accepting a row."}, status=400)
+        row.status = status
+        row.reviewed_by = request.user
+        row.reviewed_at = timezone.now()
+        row.save()
     return JsonResponse(row_data(row))
 
 
@@ -406,9 +455,25 @@ def post_draft_row(request, row_id):
             return JsonResponse({"detail": "This row has already been posted."}, status=409)
         if row.status != OCRDraftRow.Status.ACCEPTED:
             return JsonResponse({"detail": "Only accepted OCR rows can be posted."}, status=409)
+        classification = classify_entry(
+            description_ur=row.description_ur,
+            description_en=row.description_en,
+            raw_text=row.raw_text,
+            entry_type_hint=row.entry_type,
+        )
         if row.entry_type == OCRDraftRow.EntryType.EXPENSE:
-            category = payload.get("category", Expense.Category.OTHER)
-            department = payload.get("department", Expense.Department.GENERAL)
+            default_category = (
+                classification["category"]
+                if classification["category"] in Expense.Category.values
+                else Expense.Category.OTHER
+            )
+            default_department = (
+                classification["department"]
+                if classification["department"] in Expense.Department.values
+                else Expense.Department.GENERAL
+            )
+            category = payload.get("category") or default_category
+            department = payload.get("department") or default_department
             expense = Expense(
                 expense_date=row.transaction_date,
                 category=category,
@@ -437,7 +502,11 @@ def post_draft_row(request, row_id):
                     expense=expense,
                     created_by=request.user,
                 )
-                payment.full_clean()
+                try:
+                    payment.full_clean()
+                except ValidationError as exc:
+                    transaction.set_rollback(True)
+                    return JsonResponse({"errors": exc.message_dict}, status=400)
                 payment.save()
                 row.posted_cashbook_entry = payment
         else:
@@ -446,13 +515,17 @@ def post_draft_row(request, row_id):
                 entry_type=CashbookEntry.EntryType.INFLOW,
                 amount=row.amount,
                 transaction_date=row.transaction_date,
-                category=payload.get("category", "roznamcha_income"),
+                category=payload.get("category") or classification["category"] or "roznamcha_income",
                 description=row.description_en or row.description_ur or row.raw_text,
                 description_ur=row.description_ur,
                 reference=payload.get("reference", f"ROZ-{row.pk}"),
                 created_by=request.user,
             )
-            income.full_clean()
+            try:
+                income.full_clean()
+            except ValidationError as exc:
+                transaction.set_rollback(True)
+                return JsonResponse({"errors": exc.message_dict}, status=400)
             income.save()
             row.posted_cashbook_entry = income
         row.posted_at = timezone.now()

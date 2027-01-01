@@ -26,6 +26,14 @@ from core.finance_api import finance_manager_error, parse_transaction_date
 
 
 ZERO = Decimal("0.00")
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    text = "" if value is None else str(value)
+    if text.startswith(_CSV_FORMULA_PREFIXES):
+        return f"'{text}"
+    return text
 
 
 def _date_range(request):
@@ -248,7 +256,7 @@ def financial_report(request):
         writer = csv.writer(response)
         writer.writerow(["Metric", "Amount", "Currency"])
         for key in ("income_received", "expenses_paid", "net_cash_movement", "customer_receivables", "supplier_payables"):
-            writer.writerow([key, data[key], settings.CURRENCY_CODE])
+            writer.writerow([key, data[key], _csv_safe(settings.CURRENCY_CODE)])
         return response
     return JsonResponse(data)
 
@@ -283,9 +291,14 @@ def cashbook_csv_export(request):
     ])
     for entry in entries.order_by("transaction_date", "id"):
         writer.writerow([
-            entry.transaction_date.isoformat(), entry.account.name,
-            entry.entry_type, entry.amount, entry.category,
-            entry.description, entry.description_ur, entry.reference,
+            entry.transaction_date.isoformat(),
+            _csv_safe(entry.account.name),
+            entry.entry_type,
+            entry.amount,
+            _csv_safe(entry.category),
+            _csv_safe(entry.description),
+            _csv_safe(entry.description_ur),
+            _csv_safe(entry.reference),
         ])
     return response
 
@@ -341,9 +354,10 @@ def cashbook_csv_import_preview(request):
             row_errors.append("amount must be a positive decimal.")
         if entry_type == CashbookEntry.EntryType.INFLOW and not value("category"):
             row_errors.append("category is required for inflows.")
+        normalized_amount = amount.quantize(Decimal("0.01")) if amount is not None else None
         fingerprint = (
             date_value, account.pk if account else None, entry_type,
-            str(amount) if amount is not None else "", value("reference"),
+            str(normalized_amount) if normalized_amount is not None else "", value("reference"),
         )
         if fingerprint in seen:
             row_errors.append("Duplicate row within this file.")

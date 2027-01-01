@@ -1,16 +1,23 @@
 import json
+import shutil
+import tempfile
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from roznamcha.models import OCRDraftRow, RegisterScan
 
 
 class RoznamchaScanApiTests(TestCase):
     def setUp(self):
+        self._media_dir = tempfile.mkdtemp(prefix="saadi-roznamcha-test-")
+        self._media_override = override_settings(MEDIA_ROOT=self._media_dir)
+        self._media_override.enable()
+        self.addCleanup(self._media_override.disable)
+        self.addCleanup(shutil.rmtree, self._media_dir, True)
         user_model = get_user_model()
         self.manager = user_model.objects.create_user(username="roz-manager", password="test")
         group, _ = Group.objects.get_or_create(name="Manager")
@@ -238,3 +245,37 @@ class RoznamchaScanApiTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 409)
+
+    def test_single_row_review_blocks_posted_rows_and_zero_amount(self):
+        from django.utils import timezone
+
+        scan = RegisterScan.objects.create(
+            original_file=SimpleUploadedFile("page.jpg", b"fake-image-bytes"),
+            original_filename="page.jpg",
+            uploaded_by=self.manager,
+        )
+        zero_row = OCRDraftRow.objects.create(
+            scan=scan, row_number=1, transaction_date="2026-12-24",
+            entry_type=OCRDraftRow.EntryType.EXPENSE,
+            description_en="Diesel", amount="0.00",
+        )
+        resp_zero = self.client.patch(
+            f"/api/v1/roznamcha/draft-rows/{zero_row.pk}/review/",
+            data=json.dumps({"status": "accepted"}),
+            content_type="application/json",
+        )
+        self.assertEqual(resp_zero.status_code, 400)
+
+        posted_row = OCRDraftRow.objects.create(
+            scan=scan, row_number=2, transaction_date="2026-12-24",
+            entry_type=OCRDraftRow.EntryType.EXPENSE,
+            description_en="Diesel", amount="500.00",
+            status=OCRDraftRow.Status.ACCEPTED,
+            posted_at=timezone.now(),
+        )
+        resp_posted = self.client.patch(
+            f"/api/v1/roznamcha/draft-rows/{posted_row.pk}/review/",
+            data=json.dumps({"status": "rejected"}),
+            content_type="application/json",
+        )
+        self.assertEqual(resp_posted.status_code, 409)

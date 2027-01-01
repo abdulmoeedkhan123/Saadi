@@ -3,9 +3,11 @@ name: Agri360 Django checks
 on:
   push:
     branches:
+      - main
       - feature/agri360-phase-2-completion
   pull_request:
     branches:
+      - main
       - feature/agri360-phase-2-completion
 
 jobs:
@@ -55,6 +57,8 @@ jobs:
       - name: Apply migrations
         run: python manage.py migrate --noinput
       - name: JavaScript syntax check
-        run: node --check core/static/core/operations.js
+        run: |
+          node --check core/static/core/operations.js
+          node --check roznamcha/static/roznamcha/workspace.js
       - name: Run Django test suite
         run: python manage.py test

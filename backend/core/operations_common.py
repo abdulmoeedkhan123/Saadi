@@ -7,6 +7,7 @@ from django.utils import timezone
 from core.api import item_stock_expression, read_json, validation_response
 from core.finance_api import (
     clean_model_field,
+    finance_manager_error,
     parse_id,
     parse_transaction_date,
     unknown_fields,
@@ -83,6 +84,9 @@ def record_linked_payment(
     entry_type,
     not_found_message,
 ):
+    permission_error = finance_manager_error(request)
+    if permission_error:
+        return permission_error
     data, error = read_json(request)
     if error:
         return error
