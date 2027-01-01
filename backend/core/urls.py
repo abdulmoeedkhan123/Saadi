@@ -4,6 +4,7 @@ from core import api
 from core import agriculture_api
 from core import finance_api
 from core import livestock_api
+from core import reporting_api
 from core import silage_api
 from core import sheet_api
 
@@ -96,6 +97,41 @@ urlpatterns = [
         "livestock/animals/purchases/<int:pk>/payments/",
         livestock_api.animal_purchase_payments,
         name="animal-purchase-payments",
+    ),
+    path(
+        "reporting/cost-allocation-rules/",
+        reporting_api.cost_allocation_rules,
+        name="reporting-cost-allocation-rules",
+    ),
+    path(
+        "reporting/period-profit/",
+        reporting_api.period_profit,
+        name="reporting-period-profit",
+    ),
+    path(
+        "reporting/departments/",
+        reporting_api.department_profit,
+        name="reporting-department-profit",
+    ),
+    path(
+        "reporting/position/",
+        reporting_api.position_summary,
+        name="reporting-position",
+    ),
+    path(
+        "reporting/unit-economics/",
+        reporting_api.unit_economics,
+        name="reporting-unit-economics",
+    ),
+    path(
+        "reporting/alerts/",
+        reporting_api.alerts,
+        name="reporting-alerts",
+    ),
+    path(
+        "reporting/dashboard/",
+        reporting_api.owner_dashboard,
+        name="reporting-owner-dashboard",
     ),
     path(
         "sheet-tables/<slug:table_slug>/",
