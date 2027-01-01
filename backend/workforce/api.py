@@ -22,7 +22,8 @@ def is_manager(user):
 
 
 def read_json(request):
-    if request.content_type != "application/json":
+    content_type = (request.content_type or "").split(";", 1)[0].strip().lower()
+    if content_type != "application/json":
         return None, JsonResponse({"detail": "Content-Type must be application/json."}, status=415)
     try:
         payload = json.loads(request.body or b"{}")
@@ -276,7 +277,11 @@ def employee_ledger(request):
             original = EmployeeLedgerEntry.objects.get(pk=payload["reversal_of"])
         except (EmployeeLedgerEntry.DoesNotExist, ValueError):
             return JsonResponse({"detail": "Original ledger entry not found."}, status=404)
-        if original.employee_id != payload.get("employee_id"):
+        try:
+            payload_employee_id = int(payload.get("employee_id"))
+        except (TypeError, ValueError):
+            return JsonResponse({"errors": {"employee_id": ["A valid integer employee_id is required."]}}, status=400)
+        if original.employee_id != payload_employee_id:
             return JsonResponse({"detail": "A reversal must belong to the same employee."}, status=400)
         payload["balance_side"] = original.balance_side
         payload["effect"] = (

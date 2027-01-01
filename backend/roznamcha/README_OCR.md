@@ -2,21 +2,36 @@
 
 ## Providers (current)
 
-- `paddle` (PaddleOCR)
-- `tesseract` (local Tesseract binary)
-- `auto` (default): tries PaddleOCR, then falls back to Tesseract.
+In `auto` mode (default), providers are tried in priority order:
 
-## Configure in Codespaces
+1. `gemini` — Google Gemini vision API (`GEMINI_API_KEY`; uses stdlib `urllib`, default model `gemini-3.5-flash`). **Recommended for handwritten Urdu Nastaliq spreads.**
+2. `openai` — OpenAI vision API (`OPENAI_API_KEY`; default model `gpt-4o-mini`). **Recommended alternative for handwritten Urdu Nastaliq.**
+3. `paddle` — Local PaddleOCR (`ar` model; printed text oriented, weak on cursive Nastaliq).
+4. `tesseract` — Local Tesseract binary (`urd+eng`; printed text oriented, weak on cursive Nastaliq).
 
-Set provider selection and local OCR options:
+## Configure
 
 ```env
 ROZNAMCHA_OCR_PROVIDER=auto
+GEMINI_API_KEY=your-gemini-key
+# Optional overrides:
+# ROZNAMCHA_OCR_MODEL=gemini-2.5-flash
+# OPENAI_API_KEY=your-openai-key
 ROZNAMCHA_PADDLE_LANG=ar
 ROZNAMCHA_TESSERACT_BINARY=tesseract
 ROZNAMCHA_TESSERACT_LANG=urd+eng
 ROZNAMCHA_TRANSLATE_PROVIDER=google
 ```
+
+## Bucket classification & reconciliation
+
+Every extracted row (regardless of provider) is passed through `roznamcha/classifier.py`, which assigns:
+
+- `register_bucket`: `roznamcha` | `stock` | `staff`
+- `category`: `Expense.Category` values (`labor`, `fuel`, `maintenance`, `utilities`, `transport`, `admin`, `veterinary`, `other`) or income categories (`milk_sale`, `silage_sale`, `meat_sale`, `transport_income`, `staff_recovery`, `livestock_sale`, `crop_sale`, `farm_receipt`, `other_income`)
+- `department`: `general` | `agriculture` | `silage` | `livestock` | `meat` | `machinery`
+
+Pages with handwritten summary blocks (`سمری` / `BBF` / `کل وصول` / `خرچہ` / `بقایا رقم`) are automatically cross-checked against extracted row totals (`opening_bbf + total_income - total_expense == closing_balance`), and discrepancies are recorded in `processing_note` and returned under `reconciliation`.
 
 Install requirements:
 ```bash
